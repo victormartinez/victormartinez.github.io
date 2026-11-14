@@ -88,6 +88,161 @@ const Assunto = ({ indice, titulo, linha }) => {
   )
 }
 
+// Trajetória do "Sobre mim": cada capítulo é uma peça da pilha, de baixo
+// para cima.
+const CAPITULOS = [
+  {
+    ano: "2012",
+    nome: "Crawlers em escala",
+    texto:
+      "Comecei mantendo centenas de crawlers que rodavam todo dia para alimentar a maior base de documentos jurídicos do Brasil. Rotina de coisa que quebra às 3 da manhã.",
+    licao:
+      "software importante precisa de rotina, observabilidade e paciência — antes de precisar de brilho.",
+  },
+  {
+    ano: "2015",
+    nome: "Sistemas contábeis",
+    texto:
+      "Depois vieram sistemas complexos envolvendo contabilidade. Aprendi que sistemas importantes podem (e devem) ser construídos progressivamente, release após release, com uma base forte de engenharia.",
+    licao: "release após release vence a grande virada.",
+  },
+  {
+    ano: "2017",
+    nome: "Take-away nas praças",
+    texto:
+      "Participei da construção de uma plataforma de pedidos take-away em praças de alimentação, depois comprada pela Alelo. Produto de hora do almoço: pico curto, tolerância zero.",
+    licao:
+      "a arquitetura certa é a que aguenta o seu pior horário, não o seu horário médio.",
+  },
+  {
+    ano: "2019",
+    nome: "Crédito em volume",
+    texto:
+      "Fui o primeiro engenheiro de um produto de crédito que suportava centenas de milhares de contratos por dia. Decisões defensivas, tomadas cuidadosamente com o time.",
+    licao:
+      "decidir junto com o time não é lentidão — é o que deixa a decisão de pé depois.",
+  },
+  {
+    ano: "hoje",
+    nome: "Head de Engenharia",
+    texto:
+      "Hoje lidero um time de engenharia como Head. O trabalho é o mesmo de sempre em outra escala: gerencio lideranças, contribuo com arquiteturas robustas, decido junto com o time e coleciono aprendizados ao longo do caminho.",
+    licao: "cada entrega deixa um aprendizado novo na pilha.",
+  },
+]
+
+const PINOS = [
+  [65, 19],
+  [85, 29],
+  [105, 39],
+  [125, 49],
+  [35, 34],
+  [55, 44],
+  [75, 54],
+  [95, 64],
+]
+
+/** Peça 2x4 em isométrico; as cores vêm das variáveis CSS do botão. */
+const PecaIso = () => (
+  <svg viewBox="0 0 160 112" aria-hidden="true">
+    <ellipse cx="82" cy="104" rx="60" ry="9" fill="rgba(0,0,0,.35)" />
+    <polygon className="f-esq" points="10,40 90,80 90,104 10,64" />
+    <polygon className="f-dir" points="90,80 150,50 150,74 90,104" />
+    <polygon className="f-topo" points="10,40 70,10 150,50 90,80" />
+    <g className="f-esq">
+      {PINOS.map(([x, y]) => (
+        <React.Fragment key={`${x}-${y}`}>
+          <ellipse cx={x} cy={y + 7} rx="7" ry="3.5" />
+          <rect x={x - 7} y={y} width="14" height="7" />
+        </React.Fragment>
+      ))}
+    </g>
+    <g className="f-pino">
+      {PINOS.map(([x, y]) => (
+        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="7" ry="3.5" />
+      ))}
+    </g>
+  </svg>
+)
+
+/** Pilha clicável (tabs verticais): monta as peças até o capítulo escolhido. */
+const Trajetoria = () => {
+  const total = CAPITULOS.length
+  const [ativo, setAtivo] = React.useState(total - 1)
+  const botoes = React.useRef([])
+  const cap = CAPITULOS[ativo]
+
+  // Setas sobem e descem a pilha; Home/End vão às pontas.
+  const tecla = e => {
+    const alvo = {
+      ArrowUp: Math.min(total - 1, ativo + 1),
+      ArrowDown: Math.max(0, ativo - 1),
+      Home: 0,
+      End: total - 1,
+    }[e.key]
+    if (alvo === undefined) return
+    e.preventDefault()
+    setAtivo(alvo)
+    botoes.current[alvo].focus()
+  }
+
+  return (
+    <div className="sobre">
+      <div
+        className="sobre__pilha"
+        role="tablist"
+        aria-label="Capítulos da trajetória"
+        aria-orientation="vertical"
+        onKeyDown={tecla}
+      >
+        {CAPITULOS.map((c, i) => (
+          <button
+            type="button"
+            role="tab"
+            key={c.ano}
+            id={`sobre-tab-${i}`}
+            ref={el => (botoes.current[i] = el)}
+            className={`sobre__peca${i <= ativo ? " is-montada" : ""}${
+              i === ativo ? " is-ativa" : ""
+            }`}
+            aria-controls="sobre-cap"
+            aria-selected={i === ativo}
+            tabIndex={i === ativo ? 0 : -1}
+            onClick={() => setAtivo(i)}
+          >
+            <PecaIso />
+            <span className="sobre__peca-texto">
+              <span className="sobre__peca-ano">{c.ano}</span>
+              <span className="sobre__peca-nome">{c.nome}</span>
+            </span>
+          </button>
+        ))}
+        <p className="sobre__dica">clique numa peça para montar até ela</p>
+      </div>
+
+      <div
+        className="sobre__painel"
+        id="sobre-cap"
+        role="tabpanel"
+        aria-labelledby={`sobre-tab-${ativo}`}
+        tabIndex={0}
+      >
+        {/* A key troca o nó a cada capítulo, e a animação de entrada repete. */}
+        <article className="sobre__cap" key={ativo}>
+          <p className="sobre__cap-meta">
+            peça {ativo + 1} de {total} · {cap.ano}
+          </p>
+          <h3 className="sobre__cap-titulo">{cap.nome}</h3>
+          <p className="sobre__cap-texto">{cap.texto}</p>
+          <p className="sobre__cap-licao">
+            <b>O que ficou na pilha:</b> {cap.licao}
+          </p>
+        </article>
+      </div>
+    </div>
+  )
+}
+
 const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`
 
 const Home = ({ data }) => {
@@ -159,47 +314,7 @@ const Home = ({ data }) => {
             <h2 className="titulo titulo--folga" id="tit-sobre">
               Desde 2012 construindo coisas que precisam ficar de pé.
             </h2>
-            <div className="sobre">
-              <div className="sobre__foto-col">
-                <img
-                  className="sobre__foto"
-                  src="/assets/img/hero-victor-wide.jpg"
-                  srcSet="/assets/img/hero-victor-wide-1080.jpg 1080w, /assets/img/hero-victor-wide.jpg 1536w"
-                  sizes="(min-width: 900px) 58vw, 100vw"
-                  alt="Victor Martinez, de camiseta preta, trabalhando no MacBook sobre uma mesa de madeira"
-                  width="1536"
-                  height="1024"
-                  decoding="async"
-                />
-              </div>
-              <div className="sobre__prosa">
-                <p>
-                  Comecei mantendo centenas de crawlers que rodavam todo dia
-                  para manter a maior base de documentos jurídicos do Brasil.
-                  Depois vieram sistemas complexos envolvendo contabilidade.
-                  Aprendi que sistemas importantes podem (e devem) ser
-                  construídos progressivamente,{" "}
-                  <strong>release após release</strong>, com uma base forte de
-                  engenharia.
-                </p>
-                <p>
-                  Participei da construção de uma plataforma de pedidos take
-                  away em praças de alimentação comprada pela Alelo. Fui o
-                  primeiro engenheiro de um produto de crédito que suportava a
-                  emissão de{" "}
-                  <strong>centenas de milhares de contratos por dia</strong>.
-                  Experiências que só se sustentaram com decisões defensivas e
-                  tomadas cuidadosamente com o time.
-                </p>
-                <p>
-                  Hoje lidero um time de engenharia como Head de Engenharia. O
-                  trabalho é o mesmo de sempre em outra escala. Eu gerencio
-                  lideranças, contribuo com arquiteturas robustas,{" "}
-                  <strong>decido junto com o time</strong> e coleciono
-                  aprendizados ao longo do caminho.
-                </p>
-              </div>
-            </div>
+            <Trajetoria />
           </div>
         </section>
 
@@ -311,10 +426,37 @@ const Home = ({ data }) => {
           </section>
         ) : null}
 
+        <section className="secao" id="servicos" aria-labelledby="tit-servicos">
+          <div className="interno">
+            <Rotulo num={num(6)} nome="Serviços" />
+            <h2 className="titulo" id="tit-servicos">
+              Como posso ajudar o seu time.
+            </h2>
+            <p className="lead lead--lista">
+              Quatro formas de trabalhar comigo, da conversa mensal ao projeto
+              com começo e fim.
+            </p>
+            <ul className="assuntos">
+              {SERVICOS.map(s => (
+                <li className="assunto" key={s.titulo}>
+                  <div className="assunto__texto assunto__texto--solto">
+                    <h3 className="assunto__titulo">{s.titulo}</h3>
+                    <p className="assunto__linha">{s.linha}</p>
+                    <p className="servico__formato">{s.formato}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <a className="botao botao--solto" href="#contato">
+              Vamos conversar →
+            </a>
+          </div>
+        </section>
+
         <section className="secao" id="notas" aria-labelledby="tit-notas">
           <div className="interno estudos">
             <div>
-              <Rotulo num={num(6)} nome="Estudos" />
+              <Rotulo num={num(7)} nome="Estudos" />
               <h2 className="titulo" id="tit-notas">
                 Notas de estudo
               </h2>
@@ -353,33 +495,6 @@ const Home = ({ data }) => {
               )}
             </div>
             <CenaCaderno />
-          </div>
-        </section>
-
-        <section className="secao" id="servicos" aria-labelledby="tit-servicos">
-          <div className="interno">
-            <Rotulo num={num(7)} nome="Serviços" />
-            <h2 className="titulo" id="tit-servicos">
-              Como posso ajudar o seu time.
-            </h2>
-            <p className="lead lead--lista">
-              Quatro formas de trabalhar comigo, da conversa mensal ao projeto
-              com começo e fim.
-            </p>
-            <ul className="assuntos">
-              {SERVICOS.map(s => (
-                <li className="assunto" key={s.titulo}>
-                  <div className="assunto__texto assunto__texto--solto">
-                    <h3 className="assunto__titulo">{s.titulo}</h3>
-                    <p className="assunto__linha">{s.linha}</p>
-                    <p className="servico__formato">{s.formato}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <a className="botao botao--solto" href="#contato">
-              Vamos conversar →
-            </a>
           </div>
         </section>
 
