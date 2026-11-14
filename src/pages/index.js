@@ -7,7 +7,6 @@ import Rodape from "../components/rodape"
 import Email from "../components/email"
 import Selo from "../components/selo"
 import { Regua, Rotulo } from "../components/pecas"
-import Flutuantes from "../components/flutuantes"
 import {
   CenaHeroi,
   CenaAssunto,
@@ -80,8 +79,21 @@ const Home = ({ data }) => {
     return m
   }, [data.notas.nodes])
 
-  // Linha do tempo em estilo log: ano vazio = mesma safra da anterior (nó menor).
-  const log = palestras.map((p, i) => ({ ...p, i, novoAno: Boolean(p.ano) }))
+  // A torre de palestras se monta uma vez, quando o cartão entra na tela.
+  const logRef = React.useRef(null)
+  const [montada, setMontada] = React.useState(false)
+  React.useEffect(() => {
+    const o = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        setMontada(true)
+        o.disconnect()
+      },
+      { threshold: 0.4 },
+    )
+    o.observe(logRef.current)
+    return () => o.disconnect()
+  }, [])
 
   // Com "Textos" fora do ar as seções seguintes sobem um número.
   const num = n => String(site.textosNoAr || n < 5 ? n : n - 1).padStart(2, "0")
@@ -94,7 +106,6 @@ const Home = ({ data }) => {
       <Topo />
 
       <main id="conteudo" className="inicio grade">
-        <Flutuantes />
         <section className="heroi" id="topo" aria-labelledby="nome-victor">
           <div className="heroi__texto">
             <div className="heroi__kicker">
@@ -196,22 +207,30 @@ const Home = ({ data }) => {
             <p className="lead lead--lista">
               Desde 2016, em eventos, meetups e dentro de empresas.
             </p>
-            <div className="log" data-evita="">
+            <div
+              className={montada ? "log log--montada" : "log"}
+              ref={logRef}
+            >
               <ol className="log__lista">
-                {log.map(p => (
-                  <li className="log__item" key={`${p.titulo}-${p.i}`}>
-                    <span className="log__linha" aria-hidden="true" />
+                {palestras.map((p, i) => (
+                  <li
+                    className="log__item"
+                    data-cat={p.categoria}
+                    key={p.titulo}
+                  >
                     <span
-                      className={
-                        p.novoAno ? "log__no" : "log__no log__no--menor"
-                      }
+                      className="log__peca"
+                      style={{ "--i": palestras.length - 1 - i }}
                       aria-hidden="true"
                     />
-                    <span className="log__ano">{p.ano}</span>
-                    <span className="log__texto">
-                      <span className="log__evento">{p.evento}</span>
-                      <span className="log__titulo">{p.titulo}</span>
+                    <span
+                      className={p.ano ? "log__ano" : "log__ano log__ano--mesmo"}
+                    >
+                      {p.ano || <span aria-hidden="true">·</span>}
                     </span>
+                    <span className="log__evento">{p.evento}</span>
+                    <span className="log__titulo">{p.titulo}</span>
+                    <span className="log__cat">{p.categoria}</span>
                   </li>
                 ))}
               </ol>

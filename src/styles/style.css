@@ -26,13 +26,9 @@ button{font:inherit}
 .pular:focus{top:10px}
 .interno{max-width:var(--max);margin:0 auto}
 .inicio{position:relative;z-index:0;isolation:isolate;overflow-x:hidden}
-/* peças flutuantes: camada decorativa sob o conteúdo, posicionada por JS */
-.flutuantes{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.flutuante{position:absolute;left:0;top:0;width:0;height:0;will-change:transform,opacity;transition:opacity .3s}
-.flutuante__iso{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:rotateX(60deg) rotateZ(45deg)}
-/* no celular, as peças flutuantes e as cenas de Textos e Estudos ficam de fora:
+/* no celular, as cenas de Textos e Estudos ficam de fora:
    a coluna única empilharia a cena abaixo da lista e ela viraria só ruído */
-@media(max-width:760px){.flutuantes,.estante,.caderno{display:none}}
+@media(max-width:760px){.estante,.caderno{display:none}}
 
 /* ---------------------------------------------------------------- topo */
 .topo{position:sticky;top:0;z-index:40;background:var(--ameixa)}
@@ -129,18 +125,22 @@ button{font:inherit}
 .assunto__linha{margin:0;max-width:34ch;font-size:17px;line-height:1.6}
 /* palestras: linha do tempo em estilo log */
 .log{border-radius:12px;background:var(--ameixa);border:1px solid var(--linha-escura);overflow:hidden}
-.log__lista{margin:0;padding:10px 24px 16px;list-style:none}
-.log__item{position:relative;display:grid;grid-template-columns:34px 64px minmax(0,1fr);gap:4px 16px;align-items:baseline;padding:16px 0}
-.log__linha{position:absolute;left:12px;top:0;bottom:0;width:2px;background:var(--ameixa-escura)}
-.log__item:first-child .log__linha{top:26px}
-.log__item:last-child .log__linha{bottom:calc(100% - 26px)}
-.log__no{position:relative;z-index:1;display:block;width:16px;height:16px;margin-left:5px;border-radius:50%;background:var(--tinta);border:3px solid var(--menta);transform:translateY(2px)}
-.log__no--menor{width:10px;height:10px;margin-left:8px;background:var(--lavanda);border:0}
-.log__ano{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.04em;color:var(--menta)}
-.log__texto{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
-.log__evento{flex:0 0 200px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--nevoa)}
-.log__titulo{flex:1 1 320px;max-width:46ch;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.1vw,30px);line-height:1.2;letter-spacing:-.01em;color:var(--giz);text-wrap:pretty}
-@media(max-width:560px){.log__item{grid-template-columns:34px minmax(0,1fr)}.log__ano{grid-column:2}.log__texto{grid-column:2}.log__evento{flex-basis:100%}}
+.log__lista{margin:0;padding:8px 24px;list-style:none}
+.log__item{position:relative;display:grid;grid-template-columns:72px 190px minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:12px 0 12px 38px}
+.log__ano{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--menta)}
+.log__ano--mesmo{color:var(--lavanda)}
+.log__evento{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--nevoa);opacity:.8}
+.log__titulo{font-family:var(--display);font-weight:700;font-size:clamp(17px,1.5vw,20px);line-height:1.25;letter-spacing:-.01em;color:var(--giz);text-wrap:pretty}
+.log__cat{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--nevoa);opacity:.8}
+.log__cat::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c,var(--menta))}
+.log__item[data-cat="Arquitetura"]{--c:var(--nevoa)}
+.log__item[data-cat="Gestão"]{--c:var(--nevoa-escura)}
+/* torre: um tijolo por palestra, na cor da categoria; encaixa de baixo (2016) para cima quando o cartão aparece */
+.log__peca{position:absolute;left:0;top:4px;bottom:0;width:20px;border-radius:2px;background:var(--c,var(--menta));opacity:0;transform:translateY(-14px);transition:opacity .3s,transform .46s var(--suave);transition-delay:calc(var(--i)*90ms)}
+.log__peca::before,.log__peca::after{content:"";position:absolute;top:-3px;width:6px;height:3px;border-radius:1px 1px 0 0;background:inherit}
+.log__peca::before{left:3px}.log__peca::after{right:3px}
+.log--montada .log__peca{opacity:1;transform:none}
+@media(max-width:900px){.log__item{grid-template-columns:52px minmax(0,1fr)}.log__evento,.log__titulo,.log__cat{grid-column:2}}
 /* textos: lista + estante (mesma diagramação de estudos) */
 .estante{position:relative;height:340px}
 .estante .iso{bottom:96px}
@@ -413,4 +413,4 @@ button{font:inherit}
 @media(max-width:760px){.muro{height:300px}.muro .iso{bottom:80px}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none !important;transition:none !important}}
-@media print{.topo,.iso,.flutuantes,.balao,.cena__rotulo,.copiar,.pular{display:none}body,.grade,.inicio,.cabecalho,.rodape,.proximos,.pagina{background:#fff;color:#000}.titulo,.heroi__nome,.cabecalho__titulo{color:#000}}
+@media print{.topo,.iso,.balao,.cena__rotulo,.copiar,.pular{display:none}body,.grade,.inicio,.cabecalho,.rodape,.proximos,.pagina{background:#fff;color:#000}.titulo,.heroi__nome,.cabecalho__titulo{color:#000}}
