@@ -40,6 +40,7 @@ const Topo = ({ voltar, children }) => (
             <a href="#palestras">Palestras</a>
             {site.textosNoAr ? <a href="#textos">Textos</a> : null}
             <a href="#notas">Notas</a>
+            <a href="#servicos">Serviços</a>
             <a className="sempre" href="#contato">
               Contato
             </a>

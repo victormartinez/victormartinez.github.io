@@ -39,6 +39,34 @@ const ASSUNTOS = [
   },
 ]
 
+// Rascunho das ofertas: texto e formatos a revisar pelo Victor.
+const SERVICOS = [
+  {
+    titulo: "Aconselhamento para fundadores e CTOs",
+    linha:
+      "Algumas horas por mês para estruturar o time, contratar bem e revisar as decisões de arquitetura que custam caro para desfazer.",
+    formato: "Mensal · remoto",
+  },
+  {
+    titulo: "Diagnóstico de engenharia",
+    linha:
+      "Um olhar de fora sobre arquitetura, fluxo de entrega e segurança, com a lista do que atacar primeiro.",
+    formato: "Escopo fechado · 2 a 4 semanas",
+  },
+  {
+    titulo: "IA no time de engenharia",
+    linha:
+      "Como adotar desenvolvimento agêntico medindo o que acelera, o que encarece e onde ainda atrapalha.",
+    formato: "Workshop · acompanhamento",
+  },
+  {
+    titulo: "Palestras e treinamentos",
+    linha:
+      "Arquitetura defensiva, entrega de software e gestão de times, em eventos ou dentro da empresa.",
+    formato: "Presencial ou remoto",
+  },
+]
+
 /** Card de assunto: a cena só se move enquanto o ponteiro está em cima. */
 const Assunto = ({ indice, titulo, linha }) => {
   const [on, setOn] = React.useState(false)
@@ -328,6 +356,33 @@ const Home = ({ data }) => {
           </div>
         </section>
 
+        <section className="secao" id="servicos" aria-labelledby="tit-servicos">
+          <div className="interno">
+            <Rotulo num={num(7)} nome="Serviços" />
+            <h2 className="titulo" id="tit-servicos">
+              Como posso ajudar o seu time.
+            </h2>
+            <p className="lead lead--lista">
+              Quatro formas de trabalhar comigo, da conversa mensal ao projeto
+              com começo e fim.
+            </p>
+            <ul className="assuntos">
+              {SERVICOS.map(s => (
+                <li className="assunto" key={s.titulo}>
+                  <div className="assunto__texto assunto__texto--solto">
+                    <h3 className="assunto__titulo">{s.titulo}</h3>
+                    <p className="assunto__linha">{s.linha}</p>
+                    <p className="servico__formato">{s.formato}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <a className="botao botao--solto" href="#contato">
+              Vamos conversar →
+            </a>
+          </div>
+        </section>
+
         <section className="secao" id="contato" aria-labelledby="tit-contato">
           {/* Idem: o hover só anima o robô. */}
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
@@ -338,7 +393,7 @@ const Home = ({ data }) => {
           >
             <div className="contato__texto">
               <div>
-                <Rotulo num={num(7)} nome="Contato" />
+                <Rotulo num={num(8)} nome="Contato" />
                 <h2 className="contato__titulo" id="tit-contato">
                   Para conversar, palestrar ou aconselhar,
                 </h2>
