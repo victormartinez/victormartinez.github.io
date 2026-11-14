@@ -2,7 +2,7 @@
 title: "Segurança no ciclo de vida da aplicação"
 description: ""
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-10-03
+atualizado: 2026-10-14
 # ordem: 10        <- opcional: ordena entre as irmãs (sem ela, alfabética)
 # publicado: false <- descomente para tirar esta nota do ar
 ---
@@ -52,6 +52,6 @@ Uma fez feito todo o processo, você tem algumas opções para lidar com o risco
 #### Práticas de Operações de Segurança
 
 - Processo de gestão de mudanças
-- IRP (Incident Response Plan)
-- Processo de Verification and Validation (V&V)
-- Processo de Assessment and Authorization (A&A)
+- IRP (Incident Response Plan): Plano de Resposta a Incidentes. É. um documento escrito e formalmente aprovado pelas lideranças que fornece instruções para detectar, responder e limitar as consequências de ataques.
+- Processo de Verification and Validation (V&V): a verificação, que envolve inspeções de código, avalia uma aplicação para determinar se ela foi desenhada e implementada segundo os requisitos. Já a validação, que envolve testes funcionais e não-funcionais, determinar se a mesma atende aos requisitos e expectativas dos stakeholders.
+- Processo de Assessment and Authorization (A&A): o primeiro determina se os controles foram implementados corretamente, operando como esperado e produzindo o resultado desejado. Já o segundo, corresponde ao processo de autorizar a operação e aceitar explicitamente os riscos relacionados.
