@@ -2,7 +2,7 @@
 title: "Harness Engineering"
 description: ""
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-09-27
+atualizado: 2026-11-24
 # ordem: 10        <- opcional: ordena entre as irmãs (sem ela, alfabética)
 # publicado: false <- descomente para tirar esta nota do ar
 ---
@@ -52,7 +52,7 @@ Consequências operacionais:
 
 > ⚖️ **Onde discordo do vídeo.** Ele afirma que *"skills tornaram agentes quase obsoletos"*. A documentação trata os dois como complementares, com distinção clara: **subagente = contexto isolado e conjunto próprio de ferramentas; skill = conhecimento carregado sob demanda no contexto atual.** Quando o problema é *"isso vai poluir minha janela"*, a resposta é subagente. Quando é *"não quero redigitar estas instruções"*, é skill. Ele tem razão que skills cobrem mais casos do que se imaginava; "obsoleto" é exagero.
 
-### 2.3 Hooks: quando precisa ser garantido
+### Hooks: quando precisa ser garantido
 
 A distinção que fecha a seção, e está na documentação: **instruções em CLAUDE.md são consultivas; hooks são determinísticos.** Se algo precisa acontecer toda vez, sem exceção, não escreva uma regra — escreva um hook.
 

@@ -2,7 +2,7 @@
 title: "Desenvolvimento Agêntico"
 description: ""
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-09-27
+atualizado: 2026-11-24
 # ordem: 10        <- opcional: ordena entre as irmãs (sem ela, alfabética)
 # publicado: false <- descomente para tirar esta nota do ar
 ---
@@ -43,7 +43,7 @@ Ao invés de um agente manter o estado relacionado a um projeto inteiro, sub-age
 
 
 
-## 5. Spec-driven: o que sobrevive e o que envelheceu
+## Spec-driven: o que sobrevive e o que envelheceu
 
 O vídeo argumenta que o spec-driven clássico — spec → design → tasks atômicas, uma a uma, com gate a cada uma — **chegou ao limite para os modelos atuais**, e que a estrutura hoje mais atrapalha do que ajuda quando você tem um modelo bom. A proposta dele: fundir spec e design num plano só, deixar o modelo implementar do jeito que achar melhor, e cobrar no fim com um checklist forte, verificado por outro agente.
 
@@ -67,7 +67,7 @@ O critério operacional que sai disso, e que vale mais que a taxonomia: **a quan
 
 ---
 
-## 6. Paralelismo
+## Paralelismo
 
 **Worktrees** resolvem o problema real: são branches com cópia de trabalho própria, então duas sessões editam sem colidir. Enquanto uma verifica, outra implementa. É o ganho mais imediato de throughput disponível hoje.
 
@@ -79,7 +79,7 @@ Outros padrões documentados:
 
 ---
 
-## 7. O harness apodrece
+## O harness apodrece
 
 A seção que quase nenhum material sobre o assunto tem, e que o vídeo levanta corretamente: **como saber que uma instrução sua virou peso morto?**
 
@@ -95,7 +95,7 @@ No Claude Code, `/doctor` propõe cortes num CLAUDE.md versionado, sugerindo o q
 
 ---
 
-## 8. Antipadrões
+## Antipadrões
 
 Os cinco primeiros vêm da documentação; os dois últimos, do vídeo.
 
@@ -111,7 +111,7 @@ Os cinco primeiros vêm da documentação; os dois últimos, do vídeo.
 
 ---
 
-## 9. Divergências: onde o vídeo não bate com a documentação
+## Divergências: onde o vídeo não bate com a documentação
 
 | Afirmação do vídeo | Status | O que a fonte diz |
 |---|---|---|
@@ -126,7 +126,7 @@ Os cinco primeiros vêm da documentação; os dois últimos, do vídeo.
 
 ---
 
-## 10. Se você for aplicar só três coisas
+## Se você for aplicar só três coisas
 
 1. **Dê ao agente uma verificação que ele mesmo rode.** É a diferença entre uma sessão que você assiste e uma da qual você pode sair. Sem isso, "parece pronto" é o único sinal disponível, e você vira o loop de verificação.
 2. **Separe pesquisa de implementação por uma fronteira de contexto.** Pesquise amplo, salve num artefato em disco, implemente em janela limpa. O artefato é o que sobrevive à compactação.
