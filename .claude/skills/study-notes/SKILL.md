@@ -172,6 +172,31 @@ por você, salva na pasta da nota. A original nunca é baixada nem referenciada
 por URL: é material de terceiros e tem outro visual. O que se preserva é a
 informação (estrutura, rótulos, números, relações), não o desenho.
 
+A régua é a mesma do texto: dado é informação, composição é autoria. Rótulos,
+números e relações se preservam; a forma de mostrá-los é sua. Antes de abrir o
+editor:
+
+- **Desenhe a partir do inventário, não da imagem.** O passo 1 já anotou o que
+  a imagem contém (elementos, relações, números, legenda). O SVG nasce dessa
+  lista, com a original fora da vista, do mesmo jeito que o texto nasce das
+  anotações e não da página.
+- **Composição própria.** Orientação, agrupamento, ênfase, forma dos elementos
+  e ordem (quando a ordem não é semântica) são decisões suas. Juntar dois
+  diagramas em um, desdobrar um em dois, trocar cartões por uma linha do tempo
+  ou por uma grade, mostrar o que o texto só descreve (uma contagem, uma
+  redução, um ciclo). Não reproduza a estrutura visual da original: "três
+  cartões com título, subtítulo e pílulas" na original não pode virar três
+  cartões com título, subtítulo e pílulas na sua.
+- **O teste de lado a lado.** Se a sua versão, posta ao lado da original, é a
+  mesma imagem com outra paleta, redesenhe.
+- **Rebaixe o que não precisa ser desenho.** Imagem que é só uma lista ou uma
+  tabela em caixas vira lista ou tabela Markdown, não SVG. Se a informação já
+  está no texto como lista, o SVG não entra: duplicar não acrescenta.
+- **Exceção: quando o layout é a informação.** Matriz 2x2, linha do tempo,
+  gráfico com eixos, fluxo em que a sequência é o conteúdo. A estrutura se
+  mantém porque mudá-la mudaria o sentido; o resto (forma, orientação, ênfase,
+  anotações) continua sendo seu.
+
 Como fazer, no padrão das imagens que já existem em `content/notas/`:
 
 - **Formato SVG escrito à mão**, um arquivo por imagem, nome slugificado e
@@ -257,8 +282,11 @@ qualquer trecho fora de aspas, reescreva aquele trecho a partir da ideia, não d
 texto. Quando o texto da página estiver disponível como string, procure também
 sequências de oito ou mais palavras iguais entre a página e a nota (traduzindo
 de volta termos que ficaram em inglês): cada ocorrência fora de aspas é um
-trecho a reescrever. A nota só está pronta quando essa revisão termina sem
-nenhum ajuste pendente.
+trecho a reescrever. Para cada SVG, duas conferências: contra o inventário do
+passo 1, que todo elemento, relação e número da original está na sua versão
+(redesenhar não pode perder informação nem inventar hierarquia); e contra a
+original, que a composição é outra. A nota só está pronta quando essa revisão
+termina sem nenhum ajuste pendente.
 
 ## 10. Responder
 
