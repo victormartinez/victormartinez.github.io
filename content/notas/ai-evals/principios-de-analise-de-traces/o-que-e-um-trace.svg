@@ -1,45 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t2">
-  <title id="t2">O que é um trace: o registro completo de uma requisição de IA, com entradas do usuário, saídas do modelo e metadados</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t2">
+  <title id="t2">Um trace visto como linha do tempo de uma requisição: três spans em sequência e a faixa de metadados</title>
   <style>
     :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
     @media (prefers-color-scheme: dark){
       :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
     }
     text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
-    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
-    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
-    .acx{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
-    .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
-    .codeA{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;fill:var(--accent)}
-    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
-    .nodeA{fill:none;stroke:var(--accent);stroke-width:2}
+    .h{font-size:12.5px;font-weight:700}
+    .lab{font-size:11.5px;font-weight:600}
+    .cap{font-size:11px;fill:var(--muted)}
+    .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--muted)}
+    .acx{font-size:11.5px;font-weight:700;fill:var(--accent)}
+    .bar{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .barA{fill:none;stroke:var(--accent);stroke-width:2}
     .plain{fill:none;stroke:var(--line);stroke-width:1.4}
+    .axis{stroke:var(--muted);stroke-width:1.2}
+    .tick{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
   </style>
-  <rect class="nodeA" x="24" y="20" width="712" height="46" rx="6"/>
-  <text class="acx" x="380" y="39">O registro completo de uma única requisição de IA</text>
-  <text class="cap" x="380" y="57">todas as entradas, todas as saídas (inclusive passos intermediários) e os metadados</text>
 
-  <rect class="plain" x="24" y="84" width="400" height="166" rx="6"/>
-  <text class="code" x="40" y="106">{</text>
-  <text class="codeA" x="52" y="122">trace_id</text><text class="code" x="150" y="122">: "5b8aa5a2..."</text>
-  <text class="codeA" x="52" y="138">metadata</text><text class="code" x="150" y="138">: {</text>
-  <text class="code" x="64" y="154">user_id: "user_123", environment: "production" }</text>
-  <text class="codeA" x="52" y="170">spans</text><text class="code" x="150" y="170">: [</text>
-  <text class="code" x="64" y="186">{ name: "UserQueryInput" }</text>
-  <text class="code" x="64" y="202">{ name: "VectorStoreRetrieval" }</text>
-  <text class="code" x="64" y="218">{ name: "LLMGeneration", latency_ms: 850 }</text>
-  <text class="code" x="52" y="234">]</text>
-  <text class="code" x="40" y="246">}</text>
+  <text class="h" x="24" y="24">Um trace = uma requisição, do primeiro byte de entrada ao último de saída</text>
+  <text class="code" x="24" y="42">trace_id 5b8aa5a2…  ·  user_id user_123  ·  environment production</text>
 
-  <rect class="node" x="444" y="84" width="292" height="48" rx="6"/>
-  <text class="h" x="590" y="103">Entradas do usuário</text>
-  <text class="cap" x="590" y="121">consultas, uploads e instruções de usuários externos</text>
+  <text class="lab" x="24" y="78">Entrada</text>
+  <rect class="bar" x="170" y="60" width="160" height="26" rx="4"/>
+  <text class="code" x="178" y="77">UserQueryInput</text>
+  <text class="cap" x="170" y="101">"What is your return policy?"</text>
 
-  <rect class="node" x="444" y="143" width="292" height="48" rx="6"/>
-  <text class="h" x="590" y="162">Saídas do modelo</text>
-  <text class="cap" x="590" y="180">respostas finais e todos os passos intermediários</text>
+  <text class="lab" x="24" y="130">Passo intermediário</text>
+  <rect class="bar" x="330" y="112" width="200" height="26" rx="4"/>
+  <text class="code" x="338" y="129">VectorStoreRetrieval</text>
+  <text class="cap" x="330" y="153">top_k 2 · dois documentos, scores 0,92 e 0,88</text>
 
-  <rect class="node" x="444" y="202" width="292" height="48" rx="6"/>
-  <text class="h" x="590" y="221">Metadados</text>
-  <text class="cap" x="590" y="239">timestamps, contagem de tokens, versão do modelo, latência</text>
+  <text class="lab" x="24" y="182">Saída final</text>
+  <rect class="barA" x="530" y="164" width="206" height="26" rx="4"/>
+  <text class="code" x="538" y="181">LLMGeneration</text>
+  <text class="cap" x="530" y="205">142 + 18 = 160 tokens</text>
+
+  <line class="axis" x1="170" y1="222" x2="736" y2="222"/>
+  <line class="tick" x1="170" y1="56" x2="170" y2="222"/>
+  <line class="tick" x1="736" y1="160" x2="736" y2="222"/>
+  <text class="cap" x="170" y="238">0 ms</text>
+  <text class="cap" x="700" y="238">850 ms</text>
+
+  <rect class="plain" x="24" y="250" width="712" height="42" rx="4"/>
+  <text class="acx" x="34" y="267">Metadados</text>
+  <text class="cap" x="34" y="283">timestamps, contagem de tokens, versão do modelo e latência acompanham o trace inteiro e cada span</text>
 </svg>

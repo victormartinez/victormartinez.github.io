@@ -1,45 +1,42 @@
 ---
 title: "4. Princípios de análise de traces"
-description: "Como ler traces de agentes de forma repetível: montar entradas diversas com o User Input Grid, revisar saídas em formato livre e agrupar os padrões em trace codes binários."
+description: "Um método de estudo para ler traces de agentes: quantos bastam, de onde tirá-los com o User Input Grid, como transformar a leitura em trace codes binários e como calibrar o time."
 maturidade: em-aberto   # em-aberto | revisada
 atualizado: 2026-11-30
 ordem: 40
 # publicado: false <- descomente para tirar esta nota do ar
 ---
 
-## Visão geral
+## A pergunta que esta lição responde
 
-Antes de automatizar qualquer avaliação, é preciso entender como o sistema se comporta de fato. O caminho é a **análise de traces**: é como o time sai de metas abstratas de qualidade e chega a insights concretos. É o equivalente, em IA, da pesquisa de UX. Em vez de entrevistas e gravações de sessão, estudam-se entradas e saídas reais para entender o que dá certo e o que falha.
+As três notas anteriores deixaram uma dívida. [O Flywheel de IA](../o-flywheel-de-ia/) colocou a análise de traces como a fonte da verdade do ciclo; [o ciclo de vida de evals](../ciclo-de-vida-de-evals/) pediu vibe checks sobre algumas dezenas de entradas; e [o PRD AI-native](../prds-nativos-de-ia/) terminou com a virada para o espaço da solução. Nenhuma delas disse **como** se lê um trace. É isso que este módulo faz: dá um método de leitura, com começo (de onde vêm as entradas), meio (o que anotar) e fim (quando parar e o que sai disso).
 
-Funcionalidade nova, comportamento inesperado e reclamação de usuário aparecem primeiro nos traces reais. A revisão é manual, para ver o que aconteceu, não o que se esperava que acontecesse. O módulo resume essa cadeia num esquema:
+A tese por trás do método é simples: qualquer avaliação automática herda a visão de quem a escreveu. Se a métrica nasce antes de alguém ter lido o que o agente produz, ela mede a hipótese do time, não a experiência de quem usa. Por isso a lição trata a leitura manual como fundação, e a automação como consequência:
 
-![Pipeline em quatro caixas ligadas por setas: traces reais (entradas e saídas reais de produção), revisão manual (observar o que aconteceu, não o que se esperava), nomear falhas (identificar e rotular modos de falha recorrentes) e exemplos de referência (saídas-ouro e casos de borda). Uma seta rotulada "alimenta" desce para uma caixa larga: avaliação automatizada que reflete a experiência real do usuário, com evals offline, juízes LLM e monitoramento online, ancorados em observação.](./analise-de-traces-e-a-base.svg)
+![Linha do tempo com quatro marcos, agrupados sob o rótulo de trabalho manual: traces reais (entradas e saídas reais de produção), revisão manual (o que aconteceu, não o que se esperava), nomear falhas (modos de falha recorrentes, rotulados) e exemplos de referência (saídas-ouro e casos de borda). A linha desemboca numa caixa destacada, avaliação automatizada, com evals offline, juízes LLM e monitoramento online. Legenda: a automação só reflete a experiência real porque herda o que a leitura manual encontrou.](./analise-de-traces-e-a-base.svg)
 
-> Dica: a maioria dos times tenta pular esta etapa e vai direto para dashboards, benchmarks ou pontuação automatizada. O resultado é previsível: métricas que parecem rigorosas, mas não refletem o que os usuários vivem.
+O módulo compara o trabalho com pesquisa de UX, e a analogia ajuda a calibrar a postura: o pesquisador não entra na sessão para dar nota ao usuário, entra para entender. Aqui o objeto são os traces, e a disciplina é a mesma.
 
-O objetivo da lição é um jeito leve e repetível de fazer análise de traces sem transformá-la em exercício acadêmico. O fluxo tem três movimentos: reunir entradas diversas, revisar as saídas em formato livre e agrupar os padrões em **trace codes** estruturados.
+> Dica: o atalho mais comum é montar o dashboard antes de ler os traces. Ele parece rigor e economiza tempo na primeira semana, mas cobra depois, quando as reclamações sobem enquanto os números seguem bonitos. Se a sua primeira métrica nasceu antes de você ter lido umas dezenas de traces, ela mede o que você imaginou.
 
-## O que é um trace
+## Vocabulário: trace, span e turno
 
-Um trace é o registro completo de tudo o que aconteceu dentro de uma única requisição de IA. Ele captura todas as entradas do usuário, todas as saídas do modelo (inclusive os passos intermediários) e os metadados relevantes, como timestamps, contagem de tokens e versão do modelo.
+Um **trace** é tudo o que aconteceu em uma requisição à IA, do primeiro byte de entrada ao último de saída, com os passos do meio e os metadados em volta. Três grupos de coisas moram nele:
 
-![Esquema em duas partes. No alto, uma faixa diz que o trace é o registro completo de uma única requisição de IA, com todas as entradas, todas as saídas, inclusive passos intermediários, e os metadados. À esquerda, um trecho de JSON com trace_id, metadata (user_id "user_123", environment "production") e uma lista de spans: UserQueryInput, VectorStoreRetrieval e LLMGeneration com latency_ms 850. À direita, três caixas: entradas do usuário (consultas, uploads e instruções de usuários externos), saídas do modelo (respostas finais e todos os passos intermediários de raciocínio) e metadados (timestamps, contagem de tokens, versão do modelo, latência).](./o-que-e-um-trace.svg)
+![Um trace desenhado como linha do tempo de uma requisição, do zero aos 850 milissegundos. Três barras em sequência: a entrada (span UserQueryInput, com a pergunta sobre política de devolução), o passo intermediário (span VectorStoreRetrieval, top_k 2, dois documentos com scores 0,92 e 0,88) e a saída final (span LLMGeneration, 142 mais 18 tokens, 160 no total). No alto, o trace_id, o user_id e o ambiente de produção. Embaixo, uma faixa de metadados: timestamps, contagem de tokens, versão do modelo e latência acompanham o trace inteiro e cada span.](./o-que-e-um-trace.svg)
 
-Um trace pode ter um turno só ou vários, em que cada turno é uma nova entrada externa para o LLM. A recomendação do curso é registrar toda a ida e volta entre usuário e IA de uma sessão como **um único trace**. Ao analisar, revisa-se a sequência inteira de trabalho que o sistema fez, não só a saída final.
+Cada etapa interna (a pergunta chegou, a busca rodou, o modelo gerou) é um **span** dentro do trace. E uma conversa com várias trocas tem vários **turnos**, um por entrada nova do usuário. A escolha de granularidade que o módulo recomenda tem dois lados:
 
-### Exemplo 1: ferramenta de slides com IA
+- **Uma sessão, um trace.** As idas e vindas de uma mesma conversa ficam juntas, porque é a sequência inteira que se avalia, não a última resposta.
+- **Um agente, um trace.** Quando o produto encadeia agentes diferentes, cada tarefa feita por um agente distinto vira o próprio trace, mesmo que para o usuário tudo pareça um fluxo só.
 
-Alguém se cadastra numa ferramenta de apresentações como o Gamma e, na sequência, cria uma apresentação a partir de um template, envia um outline para gerar os slides, abre slides individuais e os edita, pede à IA para reescrever um slide e itera nessa reescrita em várias trocas.
+O exemplo é um editor de apresentações com IA, no estilo do Gamma. A pessoa sobe um outline, recebe o deck, abre um slide e pede reescritas até ficar satisfeita. Para ela é uma tarefa. Para quem analisa são duas, com conteúdos diferentes:
 
-Para o usuário, é um fluxo contínuo. Por baixo, podem surgir vários traces, conforme os agentes estão organizados: **cada tarefa feita por um agente distinto é o próprio trace**.
+![Uma linha do tempo com as cinco ações do usuário: cria do template, envia o outline, edita slides à mão, pede a reescrita de um slide e itera na reescrita. Abaixo, dois trechos destacados viram traces separados. Trace 1, geração: um disparo em que o outline vira deck; registra o outline com o prompt de geração, o conteúdo gerado, os passos intermediários e tokens, latência e versão. Trace 2, reescrita: vários turnos de um agente colaborativo; registra as instruções de cada turno, a saída de cada iteração, a ida e volta inteira e tokens, latência e versão. Legenda: cada tarefa feita por um agente distinto é o próprio trace, e juntá-los esconderia qual dos dois falha.](./um-fluxo-varios-traces.svg)
 
-![Dois painéis lado a lado. Trace 1, geração de slides: outline do usuário leva a slides gerados; o trace contém o outline enviado mais o prompt de geração, o conteúdo dos slides gerado, os passos intermediários de raciocínio e tokens, latência e versão do modelo. Trace 2, reescrita de um slide: seleciona um slide leva a slide revisado; o trace contém as instruções de reescrita em vários turnos, a saída de cada iteração, a ida e volta colaborativa e tokens, latência e versão do modelo. Legenda: cada tarefa feita por um agente distinto produz o próprio trace.](./um-fluxo-varios-traces.svg)
+A separação importa porque a reescrita de um slide é um agente colaborativo, de muitos turnos, enquanto a geração é um disparo só. Misturar os dois num trace esconde qual deles está falhando.
 
-A reescrita pode ser um grupo separado de traces porque é um trabalho colaborativo com outra parte do produto.
-
-### Exemplo 2: agente de suporte
-
-O segundo exemplo é um JSON simplificado de um trace de RAG (retrieval-augmented generation) num agente de atendimento, em que o usuário pergunta sobre a política de devolução. O trace tem três spans: a pergunta do usuário, a busca no vector store (dois documentos recuperados, com score) e a geração, com uso de tokens e latência.
+O segundo exemplo é o JSON (simplificado) de um agente de suporte com RAG, respondendo a uma pergunta sobre política de devolução. Vale guardar como referência do que um trace carrega: a pergunta, o span de busca com os documentos recuperados e os scores, e o span de geração com tokens e latência.
 
 ```json
 {
@@ -76,73 +73,51 @@ O segundo exemplo é um JSON simplificado de um trace de RAG (retrieval-augmente
 }
 ```
 
-## O fluxo de análise: de traces crus a trace codes
+## Quantos traces, de onde e até quando
 
-O processo sistemático para sair de traces crus e chegar a categorias estruturadas de avaliação tem três passos.
+Antes do método em si, três decisões de escopo que o módulo espalha por seções diferentes e que fazem mais sentido juntas.
 
-![Três colunas numeradas. 1, reunir entradas: design partners, tickets de suporte, entradas sintéticas; meta é cobertura, não perfeição. 2, revisar saídas: observar, não pontuar; anotar com generosidade; capturar acertos e falhas; de propósito em formato aberto. 3, agrupar em códigos: juntar padrões parecidos, nomear cada categoria, definir critério sim/não; depois de 30 a 50 traces os padrões emergem.](./de-traces-crus-a-avaliacao-estruturada.svg)
+### De onde vêm as entradas
 
-### Passo 1: reunir entradas
+Três fontes, em ordem crescente de esforço e decrescente de realismo: tickets de suporte e casos de uso reais; design partners e usuários internos; entradas sintéticas geradas por prompt. O critério de escolha nesta fase é **variedade**, não fidelidade. O que se quer é ver o agente diante de personas, intenções e graus de ambiguidade diferentes, e para isso um conjunto sintético bem desenhado serve melhor do que vinte tickets parecidos. A seção do User Input Grid, abaixo, é o método para desenhar esse conjunto.
 
-Começa-se com um conjunto pequeno, mas diverso, de entradas para passar pelo sistema. Elas podem vir de design partners ou usuários internos, de tickets de suporte ou casos de uso de exemplo, e de entradas sintéticas geradas com prompts.
+### Quantos bastam
 
-Nesta fase perfeição não importa, cobertura importa. A ideia é enxergar a amplitude: personas, intenções, níveis de ambiguidade e casos de borda. Em produtos novos, entradas sintéticas costumam ser o jeito mais rápido de explorar o espaço de soluções. A meta não é realismo por si, é estressar o sistema em cenários plausíveis.
+O módulo não dá um número único, dá um critério: **saturação**. Quando dez traces seguidos, de tipos variados, passam sem revelar nenhuma categoria nova e só repetem as que já existem, a fase de descoberta acabou para aquele critério. Continuar lendo rende pouco; o esforço migra para formalizar o que se achou.
 
-### Passo 2: revisar as saídas em formato livre
+O detalhe que muda a prática é que a saturação é medida **por dimensão de qualidade**, não pelo lote. O exemplo da lição: tom pode saturar com 50 traces, enquanto precisão factual pede 150. Então o contador é um por critério, e a leitura termina em momentos diferentes para cada um.
 
-A revisão é manual e de propósito aberta. Ainda não se pontua nem se julga, só se observa. Em cada trace, anota-se com generosidade tudo o que surpreende e capturam-se tanto as falhas quanto os momentos em que o sistema impressiona.
+Juntando os números deste módulo com os das notas anteriores, dá para montar uma régua aproximada:
 
-Três tipos de sinal costumam emergir: **falhas duras** de desempenho, **problemas leves** de qualidade e **comportamento emergente que diferencia o produto**.
+| Momento                               | Ordem de grandeza              | De onde vem                                            |
+| ------------------------------------- | ------------------------------ | ------------------------------------------------------ |
+| Vibe check do protótipo               | 10 a 30 entradas               | [O ciclo de vida de evals](../ciclo-de-vida-de-evals/) |
+| Padrões começam a se repetir          | 30 a 50 traces                 | Este módulo                                            |
+| Rodada de calibração do time          | 20 traces por rodada           | Este módulo                                            |
+| Critério saturou                      | 10 seguidos sem categoria nova | Este módulo                                            |
+| Dataset-ouro do primeiro eval offline | 50 casos rotulados             | [O ciclo de vida de evals](../ciclo-de-vida-de-evals/) |
 
-![Três colunas. Falhas duras, quebras de desempenho: fatos alucinados, restrições do usuário ignoradas, falha ao chamar ferramentas, partes do pedido ignoradas, contexto crítico truncado. Problemas leves, lacunas de qualidade: tom fora do lugar, correto mas inútil, sem pista do próximo passo, verboso ou raso. Diferenciais, sinais positivos a reforçar: faz as perguntas certas de esclarecimento, formato de saída consistentemente único; e o lembrete de não só corrigir falhas, mas reforçar o que é ótimo.](./tres-sinais-da-revisao-de-traces.svg)
+### Até onde vai a análise
 
-> Dica: no começo, resista à vontade de formalizar. Os padrões aparecem pela repetição, não por estruturar demais os dez primeiros traces.
+A análise termina quando os achados viram **trace codes** (a seção "Da leitura livre aos trace codes") e esses códigos têm concordância alta entre revisores. Daí em diante o trabalho é de automação, assunto dos módulos seguintes.
 
-### Passo 3: agrupar em trace codes
+## Montar entradas que valem a pena: o User Input Grid
 
-Depois de 30 a 50 traces, a repetição se instala e a estrutura emerge. As anotações são agrupadas em **trace codes**: grupos de padrões parecidos de sucesso ou de falha, em que cada categoria representa um comportamento recorrente que vale acompanhar.
+Pedir a um modelo "gere consultas de teste para o meu agente" dá um lote homogêneo e bem-comportado, exatamente o oposto do que se quer. O **User Input Grid (UIG)** é a resposta do módulo: em vez de pedir consultas, pede-se ao modelo que preencha uma grade cujas dimensões foram escolhidas por quem conhece o produto.
 
-Um trace code forte tem:
+A receita tem cinco passos:
 
-1. um nome curto e concreto;
-2. uma definição de uma frase;
-3. critérios claros de sim ou não;
-4. dois ou três exemplos representativos.
+1. **Escolha de três a cinco dimensões** que de fato mudam o comportamento esperado. As sugeridas: perfil de cliente (ICP), persona de quem usa, intenção (a tarefa), quanto contexto a pessoa dá e quão ambíguo é o pedido.
+2. **Dê dois ou três valores concretos a cada dimensão**, amarrados a restrições reais do domínio. Para ICP, por exemplo: empresa SaaS de capital aberto (há dados financeiros públicos), B2B privada (quase nada público, é preciso inferir) e saúde (HIPAA e vocabulário próprio).
+3. **Cruze e pode.** O exemplo da lição cruza 4 ICPs, 4 personas e 4 tarefas, chega a 64 células e descarta as implausíveis (um executivo pedindo detalhe técnico de baixo nível), ficando com 15 a 20 cenários.
+4. **Suje cada cenário com uma complicação real:** falta de contexto (não diz a região), termo ambíguo ("melhor" é receita, crescimento ou satisfação?), janela de tempo vaga ("recente"), exigências que se contradizem ("completo, mas curto") ou uma regra de negócio ("tem de respeitar a lei de privacidade").
+5. **Peça ao modelo as frases.** Cada cenário, entregue de forma estruturada, vira duas ou três consultas em linguagem natural.
 
-#### Exemplo 3: agente de pesquisa de mercado
+O desenho abaixo mostra o que acontece com duas das dimensões e com uma célula da grade:
 
-Para um agente que pesquisa na web e responde perguntas sobre concorrência e informações de empresas, os trace codes poderiam ser:
+![Uma grade de quatro ICPs por quatro personas, em que algumas células estão riscadas como implausíveis, por exemplo um executivo pedindo detalhe técnico. Multiplicada por quatro intenções, a grade dá 64 combinações, que depois da poda viram 15 a 20. Uma célula destacada vira um cenário: SaaS de capital aberto, gerente de product marketing, cenário competitivo, com a complicação de precisar de dados do Q4 de 2024 e de falar em empresas líderes. Desse cenário, o LLM escreve duas ou três consultas, como quais SaaS dos EUA lideram em satisfação nos relatórios do Gartner de 2025 e quais plataformas de CRM lideram em participação de mercado. A ambiguidade de lidera em quê e a lacuna dos EUA não ditos são de propósito. Legenda: o passo que o pedido de gerar consultas de teste pula é o da complicação, onde os casos de borda nascem.](./grade-do-user-input-grid.svg)
 
-| Trace code              | Definição                                                          |
-| ----------------------- | ------------------------------------------------------------------ |
-| Afirmações sem fonte    | Faz afirmações sem citar as fontes                                 |
-| Generalização excessiva | Trata mercados de nicho como homogêneos                            |
-| Ambiguidade ignorada    | Assume métricas como "tamanho de mercado" sem pedir esclarecimento |
-| Síntese forte           | Liga vários sinais fracos numa visão coerente                      |
-
-> Dica: manter os códigos binários (sim/não) força clareza. Se dois revisores não conseguem concordar se algo passa, o código ainda não está pronto para rotulagem automatizada.
-
-Com o tempo, esses códigos viram a base de rubricas, datasets e automação.
-
-## Um dataset diverso: o User Input Grid
-
-Pedir a um LLM que "gere consultas de teste" produz entradas genéricas, que não expõem os casos de borda críticos. O **User Input Grid (UIG)**, mapeado para as intenções dos usuários, organiza essa complexidade probabilística numa grade estruturada de dimensões de consulta que espelha a diversidade de produção.
-
-![Cinco passos empilhados, ligados por setas. 1, definir de 3 a 5 dimensões-chave: ICP, persona, intenção do usuário, riqueza de contexto, nível de ambiguidade. 2, gerar exemplos realistas: 2 a 3 exemplos concretos por dimensão, presos a restrições reais. 3, criar combinações: cruzar as dimensões numa grade e podar as combinações implausíveis até 15 a 20. 4, acrescentar restrições do mundo real: contexto faltando, termos ambíguos, requisitos conflitantes. 5, formular consultas em linguagem natural: usar um LLM para transformar as combinações em consultas realistas de usuário.](./metodologia-user-input-grid.svg)
-
-### A metodologia em cinco passos
-
-1. **Definir de 3 a 5 dimensões-chave.** São as variáveis que criam diversidade relevante no produto. As mais comuns: perfil de cliente ideal (ICP: enterprise, mid-market, SMB), persona (papel do usuário final: engenharia, gestão, executivo), intenção (a tarefa que a pessoa quer cumprir), riqueza de contexto (informação completa ou com lacunas) e nível de ambiguidade (instruções claras ou pedidos vagos).
-2. **Gerar exemplos realistas.** Dois ou três exemplos concretos por dimensão, presos a restrições do mundo real. Para ICP: SaaS de capital aberto (dados financeiros públicos), B2B privado (pouca informação pública, é preciso inferir de notícias e rodadas) e saúde (restrições de HIPAA, terminologia especializada). Para intenções do agente de pesquisa de mercado: análise competitiva ("quem são nossos concorrentes diretos e como se posicionam?"), dimensionamento de mercado ("qual o TAM de SaaS vertical na manufatura?") e pesquisa de clientes ("que dores aparecem mais nos reviews do G2?").
-3. **Criar combinações.** Cruzam-se as dimensões numa grade: 4 ICPs x 4 personas x 4 JTBDs dão 64 combinações. Removem-se as implausíveis (um executivo pesquisando detalhe técnico de baixo nível, por exemplo) e sobram de 15 a 20 cenários realistas. Uma combinação: ICP SaaS de capital aberto, persona gerente de product marketing, JTBD cenário competitivo, contexto "preciso de dados do Q4 de 2024".
-4. **Acrescentar restrições do mundo real.** Complicações realistas: contexto faltando (não diz qual mercado ou região), termos ambíguos ("melhor" pode ser receita, crescimento ou satisfação), sensibilidade ao tempo ("recente" pode ser o último mês ou o último ano), requisitos conflitantes ("abrangente, mas conciso") e regras de negócio ("precisa cumprir as normas de privacidade de dados").
-5. **Formular consultas em linguagem natural.** Um LLM transforma cada combinação em consultas naturais de usuário: entrega-se a combinação como entrada estruturada e pedem-se duas ou três variações.
-
-O prompt do exemplo pede cinco consultas naturais para um agente de pesquisa de mercado, com ICP (SaaS de capital aberto), persona (gerente de product marketing), intenção (cenário competitivo), restrição (precisa de dados recentes) e ambiguidade (empresas "líderes"). Saem consultas como "quais empresas de SaaS dos EUA têm as maiores notas de satisfação nos relatórios do Gartner de 2025?" e "quais são as plataformas de CRM líderes em participação de mercado, e quais os seus diferenciais?". Repare que as entradas têm ambiguidade realista ("líder" é satisfação ou participação de mercado?) e contexto faltando (a segunda assume EUA sem dizer).
-
-### Exemplo 4: analisador de contratos jurídicos
-
-O User Input Grid de um agente de análise jurídica teria quatro dimensões:
+O segundo exemplo é um analisador de contratos jurídicos, com quatro dimensões:
 
 | Dimensão         | Valores                                                             |
 | ---------------- | ------------------------------------------------------------------- |
@@ -151,45 +126,79 @@ O User Input Grid de um agente de análise jurídica teria quatro dimensões:
 | Intenção         | Avaliação de risco, extração de cláusulas, checagem de conformidade |
 | Contexto         | Contrato completo, parcial (faltando trechos), só verbal            |
 
-Uma combinação de exemplo: contrato de trabalho + advogado interno + avaliação de risco + contrato completo. A consulta gerada a partir dela pede uma revisão do contrato de trabalho à procura de cláusulas de rescisão fora do padrão que possam expor a empresa a litígio na Califórnia, sinalizando o que foge do template padrão.
+Uma célula dessa grade (contrato de trabalho, advogado interno, avaliação de risco, contrato completo) vira um pedido para revisar cláusulas de rescisão fora do padrão que exponham a empresa a litígio na Califórnia, apontando o que foge do template.
 
-## Análise de traces é esporte de equipe
+> Dica: o UIG é a "estratégia de dataset" que [o PRD AI-native](../prds-nativos-de-ia/) pede sem detalhar. Se o PRD já listou intenções e personas, metade da grade está pronta; o que falta é a coluna das complicações, que é onde os casos de borda nascem.
 
-A análise de traces rende mais como esforço multifuncional. Ela transforma o "gosto de produto" subjetivo em padrões confiáveis e repetíveis com os quais o time inteiro se alinha. Cada papel enxerga modos de falha diferentes.
+## Da leitura livre aos trace codes
 
-![Quatro caixas de papéis e um fluxo abaixo. PMs pegam violações da promessa do produto: lacunas na intenção do usuário, casos de uso faltando, sinais de scope creep. Engenharia acha fragilidade na execução e na arquitetura: falhas em chamadas de ferramentas, gargalos de latência, limites de contexto. Design levanta problemas de UX e de formatação: tom descasado, problemas de legibilidade, layout confuso. Especialistas de domínio (SMEs) pegam erros que os outros deixam passar: erros factuais, lacunas regulatórias, nuance do setor. O fluxo colaborativo vai de rotular sozinho, comparar rótulos, refinar definições e padronizar até mais de 90% de acordo, com 3 ou 4 pessoas rotulando os mesmos 20 traces de forma independente e depois alinhando.](./analise-de-traces-em-equipe.svg)
+Com as entradas rodadas, vem a leitura. O módulo a divide em duas passagens com posturas opostas, e a ordem entre elas é a parte que mais vale guardar.
 
-O fluxo colaborativo:
+![Funil horizontal em três segmentos que se estreitam. O mais largo, entradas diversas: tickets, design partners e sintéticas, com a meta de cobertura, não perfeição. O do meio, anotações livres: acertos, falhas e surpresas, observando sem pontuar, com a repetição começando entre 30 e 50 traces. O mais estreito, destacado, trace codes: nome curto, definição de uma frase, critério sim/não e dois ou três exemplos, poucos e cada um pronto para virar eval. Legenda: a estrutura emerge no fim, e impô-la aos dez primeiros traces filtra o que ainda não se viu.](./de-traces-crus-a-avaliacao-estruturada.svg)
 
-1. **Rotulagem independente:** três ou quatro pessoas rotulam, cada uma, os mesmos 20 traces.
-2. **Reunião de comparação:** comparam-se os rótulos e discutem-se as discordâncias.
-3. **Refinamento:** as definições das categorias são apertadas onde houve divergência.
-4. **Padronização:** a rubrica é atualizada e as discordâncias são rotuladas de novo.
-5. **Repetição:** até o time passar de 90% de concordância.
+### Primeira passagem: olhar sem rubrica
 
-### Quando parar: a taxa de saturação
+Nos primeiros traces não se dá nota. Anota-se tudo o que chama a atenção, o que surpreende para mal e para bem, sem tentar encaixar em categorias. A razão é que uma taxonomia criada cedo demais vira um filtro: a pessoa passa a procurar o que já nomeou e deixa de ver o resto. Os padrões devem emergir da repetição, não de uma estrutura imposta aos dez primeiros casos.
 
-Quanto dado é "suficiente"? Não são milhares de traces. Para-se ao atingir a **saturação**: dez traces consecutivos de tipos diferentes foram revisados, nenhuma categoria nova surgiu e as existentes só se repetem. É o sinal para seguir em frente, porque revisões adicionais rendem cada vez menos e o trabalho passa da descoberta para a formalização.
+O que costuma aparecer cai em três famílias, e a terceira é a que os times esquecem de registrar:
 
-A saturação é por dimensão. Pode-se saturar "tom" com 50 traces e precisar de 150 para entender os modos de falha de "precisão factual". Cada critério de qualidade tem a própria saturação acompanhada em separado.
+| Família         | O que é                     | Exemplos que a lição lista                                                                                                            |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Falhas duras    | Quebras de desempenho       | Fatos alucinados; restrições do usuário ignoradas; falha ao chamar ferramentas; partes do pedido ignoradas; contexto crítico truncado |
+| Problemas leves | Lacunas de qualidade        | Tom fora do lugar; correto, mas inútil; sem pista do próximo passo; verboso ou raso                                                   |
+| Diferenciais    | Sinais positivos a reforçar | Faz as perguntas certas de esclarecimento; formato de saída consistentemente único                                                    |
 
-### Jogar no ataque, não só na defesa
+Os **diferenciais** merecem código próprio pelo mesmo motivo que as falhas: respostas que o usuário aceita de primeira, momentos em que o agente antecipa a pergunta seguinte, saídas que poupam trabalho depois. São esses casos que viram as saídas-ouro do dataset de referência (a fase 3 do [Flywheel](../o-flywheel-de-ia/)), e só entram lá se alguém os marcou durante a leitura.
 
-Análise de traces não serve só para pegar erros. Vale procurar ativamente os padrões positivos e dobrar a aposta na estratégia por trás deles: saídas que os usuários aceitam de imediato, momentos em que o agente antecipa a próxima pergunta e respostas que reduzem o trabalho seguinte. São sinais de gosto de produto. Capturá-los garante que não se elimina só o comportamento ruim, mas também se reforça o que é ótimo.
+### Segunda passagem: dar nome ao que se repete
 
-## Resumo
+Em torno de 30 a 50 traces as anotações começam a se repetir, e aí sim se agrupa. Cada grupo de padrões parecidos vira um **trace code**, e um código bom tem quatro partes:
 
-- **Análise de traces como pesquisa de UX:** é o equivalente de IA da pesquisa com usuários; leva de metas abstratas de qualidade a insights concretos pelo estudo manual de entradas e saídas reais.
-- **Diversidade de entradas com o UIG:** a metodologia do User Input Grid estrutura a criação (ou coleta) de dados de teste ao definir dimensões-chave, como ICP e intenção do usuário, e gerar consultas realistas, restritas e ambíguas.
-- **Colaboração e padronização:** o trabalho é multifuncional, e um trace code só está pronto para automação quando os revisores atingem alta concordância entre si (acima de 90%).
-- **Saber quando parar:** a revisão manual termina na taxa de saturação, quando param de surgir categorias novas de falha ou de sucesso.
-- **Jogar no ataque:** procurar também os padrões de sucesso e os diferenciais do produto, não só as falhas, para reforçar o comportamento que funciona.
+1. um nome curto e concreto;
+2. uma definição que cabe numa frase;
+3. um critério de sim ou não;
+4. dois ou três exemplos que o ilustram.
 
-### Definições
+Para um agente de pesquisa de mercado, o módulo sugere códigos como estes:
 
-- **Trace:** o registro completo de tudo o que aconteceu numa única requisição de IA, com todas as entradas do usuário, as saídas do modelo (inclusive passos intermediários) e os metadados.
-- **Trace codes:** nomes curtos e concretos para padrões recorrentes de sucesso ou de falha, agrupados a partir de anotações livres de revisão; são a base das rubricas e dos datasets automatizados.
-- **User Input Grid (UIG):** metodologia estruturada para gerar um conjunto diverso e realista de consultas de usuário, definindo e combinando variáveis como perfil de cliente, persona e nível de ambiguidade.
-- **Taxa de saturação:** o ponto em que a revisão manual de traces diversos para de render categorias novas, sinalizando que a fase de descoberta acabou.
+| Trace code              | Definição                                                          |
+| ----------------------- | ------------------------------------------------------------------ |
+| Afirmações sem fonte    | Faz afirmações sem citar as fontes                                 |
+| Generalização excessiva | Trata mercados de nicho como homogêneos                            |
+| Ambiguidade ignorada    | Assume métricas como "tamanho de mercado" sem pedir esclarecimento |
+| Síntese forte           | Liga vários sinais fracos numa visão coerente                      |
 
-O próximo módulo trata dos princípios que dizem quando automatizar a avaliação, qual método escolher e quais erros comuns tornam uma suíte de evals pouco confiável.
+O critério binário não é preciosismo. Ele é o teste de que o código está pronto para ser automatizado: se duas pessoas olham o mesmo trace e discordam sobre se o código se aplica, nenhum juiz, humano ou LLM, vai aplicá-lo de forma consistente. A mesma régua aparece no artigo da Anthropic resumido em [Materiais](../materiais/), que pede tarefas escritas de modo que dois especialistas cheguem ao mesmo veredito.
+
+> Dica: trace code é a semente de três coisas que vêm depois: a rubrica do eval, o dataset rotulado e o prompt do juiz. Vale gastar tempo na definição de uma frase, porque ela será copiada para esses três lugares.
+
+## Calibrar o time: de gosto pessoal a padrão compartilhado
+
+A lição insiste que a leitura não é tarefa de uma pessoa, e o argumento não é só de carga de trabalho. Cada função enxerga uma classe de problema que as outras não enxergam:
+
+| Quem                            | O que tende a pegar                      | Exemplos                                                                     |
+| ------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
+| PMs                             | Violações da promessa do produto         | Lacunas na intenção do usuário, casos de uso faltando, sinais de scope creep |
+| Engenharia                      | Fragilidade na execução e na arquitetura | Falhas em chamadas de ferramentas, gargalos de latência, limites de contexto |
+| Design                          | Problemas de UX e de formatação          | Tom descasado, problemas de legibilidade, layout confuso                     |
+| Especialistas de domínio (SMEs) | Erros que os outros deixam passar        | Erros factuais, lacunas regulatórias, nuance do setor                        |
+
+O mecanismo para transformar quatro leituras pessoais em um padrão é uma rodada de calibração, repetida até convergir:
+
+1. três ou quatro pessoas rotulam, cada uma sozinha, o mesmo lote de 20 traces;
+2. o grupo compara os rótulos e discute onde divergiu;
+3. as definições dos códigos são apertadas exatamente nos pontos de divergência;
+4. a rubrica é atualizada e os casos divergentes são rotulados de novo;
+5. nova rodada, até a concordância passar de 90%.
+
+Visto como ciclo, com a saída no lugar certo:
+
+![Ciclo de calibração em cinco caixas: rotular sozinho (3 ou 4 pessoas, os mesmos 20 traces), comparar rótulos e discutir onde divergiu, refinar as definições só nos pontos de divergência, atualizar a rubrica e rotular de novo os divergentes, e medir a concordância entre revisores. Da medição saem dois caminhos: abaixo de 90%, uma seta tracejada volta ao início para nova rodada; acima de 90%, uma seta destacada leva à caixa final, o código está pronto para automação. Legenda: se não converge, o problema é a definição do código, não os revisores.](./rodada-de-calibracao.svg)
+
+O número de 90% é o portão de saída da análise manual. Abaixo dele, o problema está na definição do código, não nos revisores, e automatizar só vai industrializar a ambiguidade. O curso volta a esse limiar quando trata do alinhamento entre juízes LLM e humanos, mais adiante.
+
+## Em três ideias
+
+- **Ler antes de medir.** A automação só reflete a experiência real se nasceu de traces lidos por gente; o resto mede hipóteses.
+- **Diversidade é projetada, não pedida.** O User Input Grid troca "gere consultas" por uma grade de dimensões, valores, combinações e complicações, e é dela que saem os casos de borda.
+- **O produto da leitura é um código binário com concordância alta.** Saturação diz quando parar de ler; o critério sim/não e os 90% de acordo dizem quando o que se leu está pronto para virar eval.

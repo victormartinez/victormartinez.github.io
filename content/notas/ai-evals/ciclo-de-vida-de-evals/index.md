@@ -1,152 +1,123 @@
 ---
 title: "1. O ciclo de vida de evals"
-description: "As três etapas de avaliação de um produto de IA: vibe checks no protótipo, evals offline na construção e monitoramento de usuários na otimização."
+description: "Três perguntas que um produto de IA faz em fases diferentes, e o método de avaliação que responde a cada uma: vibe checks, evals offline e monitoramento de usuários."
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-11-25
+atualizado: 2026-11-30
 ordem: 20
 # publicado: false <- descomente para tirar esta nota do ar
 ---
 
-## Visão geral
+## Três perguntas, três métodos
 
-A avaliação precisa cobrir o ciclo inteiro de desenvolvimento, do primeiro protótipo à experiência em produção. O ponto de partida também muda: o primeiro passo deixa de ser o PRD e passa a ser prototipar prompts e coletar dados.
+A ideia central deste módulo é que avaliação não é uma etapa, é uma prática que acompanha o produto do protótipo à produção, mudando de forma a cada fase. Cada fase faz uma pergunta diferente e, por isso, pede um método diferente:
 
-Cada fase do produto pede um método de avaliação próprio:
+| Etapa | Fase do produto | Método                    | Como funciona                                          | Objetivo                                |
+| ----- | --------------- | ------------------------- | ------------------------------------------------------ | --------------------------------------- |
+| 1     | Protótipo       | Vibe checks               | Revisão manual de algumas dezenas de entradas          | Criar intuição e semear as saídas-ouro  |
+| 2     | Construção      | Evals offline             | Pontuação automatizada contra datasets guardados       | Verificar mudanças antes de entregar    |
+| 3     | Otimização      | Monitoramento de usuários | Acompanhamento em tempo real do desempenho em produção | Pegar regressões e novos casos de borda |
 
-| Etapa | Fase do produto | Método | Como funciona | Objetivo |
-| --- | --- | --- | --- | --- |
-| 1 | Protótipo | Vibe checks | Revisão manual de algumas dezenas de entradas | Criar intuição e semear as saídas-ouro |
-| 2 | Construção | Evals offline | Pontuação automatizada contra datasets guardados | Verificar mudanças antes de entregar |
-| 3 | Otimização | Monitoramento de usuários | Acompanhamento em tempo real do desempenho em produção | Pegar regressões e novos casos de borda |
+Dois pontos de partida mudam em relação ao desenvolvimento tradicional. O primeiro passo deixa de ser o PRD e passa a ser prototipar prompts e coletar dados. E o erro mais comum, segundo o curso, não é pular a avaliação: é parar na primeira etapa, ou construir um único eval offline de "correção geral" sobre menos de 100 exemplos e achar que basta. A velocidade de experimentação com resultados confiáveis vem de ser sistemático nas três.
 
-### Armadilha a evitar
+## O caso que acompanha o curso
 
-A maioria dos times para nos vibe checks, ou constrói uma única avaliação offline de "correção geral" com um dataset pequeno (menos de 100 entradas). Isso não basta. Para experimentar rápido e ter resultados confiáveis é preciso ser bem mais sistemático. Evals sistemáticos permitem entregar muito mais rápido.
+Os exemplos do módulo giram em torno de um agente de triagem de tickets de suporte. Ele roda em segundo plano, classifica cada ticket que chega e existe para devolver às lideranças de suporte as quatro horas diárias que gastam etiquetando à mão, de modo que os casos graves cheguem antes aos especialistas.
 
-## Estudo de caso: agente de triagem de suporte
-
-O exemplo que acompanha o módulo é um agente que roda em segundo plano e classifica automaticamente os tickets de suporte que chegam. O objetivo é eliminar as quatro horas por dia que as lideranças de suporte gastam etiquetando tickets à mão, para os especialistas verem antes os problemas de alta prioridade.
-
-Para cada ticket, o agente define três coisas:
+Para cada ticket o agente decide três coisas:
 
 1. **Intenção:** Técnico, Cobrança ou Pedido de funcionalidade.
 2. **Sentimento:** Positivo, Neutro, Frustrado ou Irritado.
-3. **Urgência:** se o sentimento for Frustrado ou Irritado, sinaliza para intervenção humana com nível Alto ou Crítico.
+3. **Urgência:** quando o sentimento é Frustrado ou Irritado, marca para intervenção humana com nível Alto ou Crítico.
 
-Um ticket como "fui cobrado duas vezes e ninguém responde" sai como Cobrança, Irritado, urgência Alta com sinalização para um humano. O agente tem acesso a ferramentas: consulta de usuário, assinatura, busca no Jira e escrita no CRM.
+Um ticket como "fui cobrado duas vezes e ninguém responde" sai como Cobrança, Irritado, urgência Alta, com sinalização para uma pessoa. O agente consulta ferramentas (dados do usuário, assinatura, busca no Jira, escrita no CRM) e o prompt é curto: um papel de analista de suporte, as três tarefas e um punhado de tickets já triados como exemplos.
 
-O prompt é curto: um papel (analista de suporte ao cliente), as três tarefas acima e uma amostra de tickets já triados como exemplos.
+O detalhe que importa para o ciclo é a ordem dos acontecimentos: em vez de abrir pelo PRD, o time abre pelo protótipo, com um prompt simples e um conector que puxa tickets de amostra.
 
-### Protótipo antes do PRD
+## Etapa 1: o vibe check, antes do PRD
 
-O primeiro passo tradicional para construir esse agente seria escrever um PRD. Em desenvolvimento com IA, a recomendação é começar pelo protótipo: um prompt bem simples, alguns exemplos e um conector que traz tickets de amostra para triagem.
+Um vibe check é a leitura manual de algumas dezenas de entradas variadas, feita na exploração inicial do prompt. Serve a dois fins: construir intuição sobre o que o sistema consegue e não consegue, e colher as primeiras saídas-ouro. É informal no rigor, mas sistemático na cobertura: o que se quer saber é quais casos o modelo trata bem, onde falha sempre e que comportamentos inesperados aparecem.
 
-## Etapa 1: vibe checks (protótipo)
+O ritual tem quatro passos:
 
-Um vibe check é uma revisão manual com algumas dezenas de entradas variadas. Acontece antes de escrever o PRD, durante a exploração inicial do prompt. Tem dois objetivos: **criar intuição sobre o que o sistema consegue e não consegue fazer** e **semear o primeiro dataset com saídas-ouro**.
+1. gerar de 10 a 30 entradas de teste que cubram personas e casos de uso diferentes;
+2. rodar cada uma no protótipo;
+3. marcar cada saída com um de três símbolos: ✓ (entregaria assim), ~ (precisa de ajuste pequeno) ou ✗ (inaceitável);
+4. anotar o motivo de cada marca e os primeiros padrões.
 
-Vibe checks são informais, mas sistemáticos. Cobertura importa mais que rigor. As perguntas são: quais casos de uso o modelo trata bem, onde ele falha de forma consistente e que comportamentos surpreendentes aparecem.
+Dele saem duas coisas que o PRD vai usar: os padrões de falha, que viram requisitos de qualidade, e as melhores saídas, que viram o dataset de referência para few-shot e para os evals.
 
-### O fluxo
+### O que o agente de triagem revelou
 
-1. Gerar de 10 a 30 entradas de teste, cobrindo personas e casos de uso diferentes.
-2. Rodar cada uma no protótipo.
-3. Rotular cada saída: ✓ (eu entregaria assim), ~ (precisa de pequenos ajustes) ou ✗ (inaceitável).
-4. Anotar por que cada uma passou ou falhou, e os primeiros achados.
+Antes de qualquer linha de PRD, um lote de tickets reais passou pelo protótipo e mostrou:
 
-Disso saem dois produtos. Os padrões de falha moldam os requisitos de qualidade do PRD. As melhores saídas viram o dataset de referência, usado em few-shot e em evals.
+- entradas muito curtas ("Socorro!") fazem o agente inventar uma categoria, o que pede um modo neutro de "precisa de esclarecimento";
+- a acurácia de categoria começa entre 50% e 70%;
+- a análise de sentimento não pega sarcasmo;
+- tickets com pedidos de mais de uma categoria às vezes perdem um dos rótulos.
 
-### No agente de triagem
+Nenhum desses casos apareceria numa sessão de levantamento de requisitos. Eles só se mostram quando se vê o modelo trabalhar, e é por isso que o vibe check acaba moldando o PRD, e não o contrário.
 
-Antes de escrever uma linha do PRD, o time passa um lote de tickets reais pelo protótipo e já descobre padrões como:
+### As primeiras saídas-ouro
 
-- entradas muito curtas ("Socorro!") fazem o agente alucinar a categoria, o que pede um modo neutro de "precisa de esclarecimento";
-- a acurácia da categoria começa razoável, entre 50% e 70%;
-- a análise de sentimento é fraca, não detecta sarcasmo;
-- quando um ticket traz pedidos de mais de uma categoria, o agente às vezes descarta um dos rótulos.
+Como o vibe check antecede a especificação, ele é também o momento em que surgem as candidatas a saídas-ouro: as respostas ideais para um conjunto variado de casos. O dataset de referência do exemplo:
 
-Não são casos de borda que se antecipa em um documento de requisitos. Só aparecem observando o modelo trabalhar, e é por isso que o vibe check acaba moldando o PRD.
+| Entrada do usuário                          | Intenção                 | Sentimento | Urgência |
+| ------------------------------------------- | ------------------------ | ---------- | -------- |
+| Cobrado duas vezes, ninguém responde        | Cobrança                 | Irritado   | Alta     |
+| Adoraria ter um modo escuro                 | Pedido de funcionalidade | Positivo   | Baixa    |
+| Erro 502 ao exportar relatório desde cedo   | Técnico                  | Frustrado  | Alta     |
+| Como atualizo meu endereço de cobrança?     | Cobrança                 | Neutro     | Baixa    |
+| App quebrado, cancelo se não arrumarem hoje | Técnico                  | Irritado   | Crítica  |
 
-### Saídas-ouro
+Um dataset útil inclui de propósito os casos difíceis: informação faltando, instruções contraditórias, intenção obscura. Um simples "Olá", ou um "odeio este app, quero cancelar, mas consigo desconto no plano Pro?", são os que mais custam ao agente resolver.
 
-Como o vibe check vem antes de existir uma especificação formal, ele também revela candidatas a saídas-ouro: as respostas ideais que o agente deveria gerar em um conjunto variado de casos. Ao ver onde o agente tropeça, descobre-se o que deve entrar no dataset de referência do PRD, tanto para few-shot quanto para avaliação.
+> Dica: o vibe check é barato e por isso é tentador tratá-lo como suficiente. O teste para saber se ele cumpriu o papel é perguntar se ele deixou dois artefatos para trás: uma lista de padrões de falha e uma tabela de saídas-ouro. Se deixou só a sensação de que "parece funcionar", foi uma demo, não um vibe check.
 
-Exemplo de dataset de referência:
+## Etapa 2: evals offline, a mudança passa ou não passa
 
-| Entrada do usuário | Intenção | Sentimento | Urgência |
-| --- | --- | --- | --- |
-| Cobrado duas vezes, ninguém responde | Cobrança | Irritado | Alta |
-| Adoraria ter um modo escuro | Pedido de funcionalidade | Positivo | Baixa |
-| Erro 502 ao exportar relatório desde cedo | Técnico | Frustrado | Alta |
-| Como atualizo meu endereço de cobrança? | Cobrança | Neutro | Baixa |
-| App quebrado, cancelo se não arrumarem hoje | Técnico | Irritado | Crítica |
+Quando já se sabe o que é "bom" e isso está capturado em exemplos, o entendimento do time pode virar uma checagem repetível. Evals offline pontuam automaticamente as saídas do agente contra um dataset guardado (daí o "offline"), e rodam antes de cada release para dizer se uma mudança de prompt, de modelo ou de ferramenta fez o que se pretendia.
 
-Um bom dataset inclui também casos de borda: informação faltando, instruções contraditórias e intenção pouco clara. Por exemplo, um simples "Olá", ou "odeio este app, quero cancelar, mas consigo um desconto no plano Pro?". Entradas ambíguas assim são as mais difíceis para o agente resolver.
+O ciclo é curto:
 
-## Etapa 2: evals offline (construção)
-
-Evals offline são a pontuação automatizada das saídas da IA contra um dataset guardado (daí o "offline"). Rodam antes de cada release, para verificar rápido se uma mudança de prompt ou uma funcionalidade nova teve o efeito pretendido antes de os usuários receberem a versão.
-
-Nesse ponto já se definiu o que é "bom" e isso está capturado em exemplos. Os exemplos servem para automatizar a análise de traces: o entendimento do time vira uma checagem repetível, que escala para datasets maiores.
-
-### O fluxo
-
-1. Alguém da engenharia faz uma mudança: prompt novo, upgrade de modelo, integração de ferramenta.
-2. O sistema roda a mudança automaticamente contra o dataset de referência.
-3. O resultado é comparado com a linha de base (a versão anterior).
-4. Se a qualidade melhora ou se mantém, a mudança é aprovada para deploy. Se regride, investiga-se e corrige-se antes de entregar.
+1. alguém altera o sistema (prompt novo, upgrade de modelo, integração de ferramenta);
+2. a alteração roda contra o dataset de referência;
+3. o resultado é comparado com a linha de base da versão anterior;
+4. se a qualidade se manteve ou subiu, a mudança segue para deploy; se caiu, volta para investigação.
 
 ### No agente de triagem
 
-Um eval offline básico seria um dataset-ouro de 50 tickets históricos com rótulos verificados, usado como referência para toda mudança seguinte.
+O eval mínimo é um dataset-ouro de 50 tickets históricos com rótulos verificados, usado como referência para toda mudança seguinte. As primeiras métricas saem direto dos padrões que o vibe check achou: acurácia de categorização (92% nos 50 tickets, no exemplo do curso) e precisão de sentimento (85% ao identificar usuários frustrados). Quando sai uma versão nova do modelo, rodar os 50 tickets responde em horas se o upgrade ajuda ou atrapalha, e responde para este produto e esta tarefa, não para um benchmark genérico.
 
-As métricas de base começam pela taxa de sucesso das tarefas centrais. Com os padrões achados no vibe check, cabem dois evals: um de **acurácia da categorização** e um de **precisão do sentimento** (no exemplo do curso, 92% nos 50 tickets e 85% ao sinalizar usuários frustrados).
+O curso oferece um teste de maturidade e um exemplo. O teste: se o time não consegue adotar com confiança um modelo novo no dia em que ele é lançado, o gargalo é a avaliação. O exemplo: o time de IA do Notion, com evals sistemáticos, passou de 3 para 30 problemas corrigidos por dia e leva um modelo novo a produção em menos de 24 horas.
 
-Quando sai uma versão nova do modelo, o time roda os 50 tickets e sabe em horas se o upgrade ajuda ou atrapalha. A resposta vale para este produto e esta tarefa, não para um benchmark genérico. Times que investem nessa infraestrutura andam mais rápido.
+## Etapa 3: monitoramento, o que você não sabia procurar
 
-### Regra prática
+Um eval offline só testa o que já se sabe procurar. O que ninguém previu só aparece em sessões reais. Por isso a terceira etapa é contínua: amostrar de 1% a 10% das sessões de produção e pontuá-las, à procura de modos de falha novos, de mudanças no comportamento dos usuários e de diferenças entre variantes de experimento (inclusive testes A/B).
 
-Se o time não consegue adotar com confiança um modelo novo no mesmo dia em que ele é lançado, o gargalo é a avaliação. O exemplo citado é o Notion: com evals sistemáticos, o time de IA passou de 3 para 30 problemas corrigidos por dia, e leva um modelo novo a produção em menos de 24 horas.
-
-## Etapa 3: monitoramento de usuários (otimização)
-
-O monitoramento online é o acompanhamento em tempo real do desempenho em produção, incluindo testes A/B. Roda de forma contínua depois do lançamento, para capturar regressões e novos casos de borda.
-
-A avaliação offline só testa o que já se sabe procurar. Pontuar sessões reais de usuários revela o que não foi previsto. Na prática, amostra-se uma parte das sessões (de 1% a 10%) para pontuar, procurando:
-
-- novos modos de falha que estão surgindo;
-- mudanças no comportamento dos usuários;
-- diferenças entre variantes de experimento.
-
-A diferença entre a nota dos evals offline e a nota do monitoramento online é o **drift** da qualidade em produção.
-
-### O ciclo de feedback
-
-O que o monitoramento encontra volta para as etapas anteriores:
-
-- acrescentar os novos casos de borda ao dataset;
-- atualizar as rubricas dos evals;
-- retreinar ou reescrever o prompt;
-- rodar de novo os evals offline.
+A distância entre a nota dos evals offline e a nota do monitoramento online tem nome: **drift**. Ela é o sinal de que o que se audita no laboratório e o que acontece em produção se afastaram.
 
 ### No agente de triagem
 
-Como o agente roda em segundo plano, o monitoramento seria amostrar alguns tickets etiquetados pela IA e passar por um avaliador que pergunta: "esta etiqueta está correta?". A linguagem dos tickets muda e surgem tipos novos de problema, então o que se audita offline e o que acontece online podem se afastar. Antes que isso vire um problema sistêmico, os exemplos novos do monitoramento entram no dataset de referência.
+Como o agente trabalha sozinho, o monitoramento é amostrar tickets etiquetados pela IA e passá-los por um avaliador com uma pergunta só: "esta etiqueta está correta?". A linguagem dos tickets muda, tipos novos de problema surgem, e os exemplos novos entram no dataset de referência antes que o desvio vire problema sistêmico.
 
-### Regra prática
+O alerta do curso para esta etapa é direto: se as métricas offline sobem e as reclamações dos usuários também, o time está medindo a coisa errada.
 
-Se as métricas offline dizem que a qualidade está melhorando, mas as reclamações dos usuários aumentam, está se medindo a coisa errada.
+## O que liga as três etapas
 
-## Demo antes do memo: começar pelo vibe check
+As etapas não são sequenciais no sentido de que uma acaba quando a outra começa. O que cada uma encontra volta para as anteriores, e é esse retorno que faz do ciclo um ciclo:
 
-Com o ciclo inteiro em vista, fica claro o que se perde ao escrever um PRD sem prototipar e sem vibe checks. Os vibe checks em um protótipo simples identificam os exemplos de maior valor para o PRD e semeiam os datasets dos evals offline.
+| O que a etapa encontra              | Para onde volta                            |
+| ----------------------------------- | ------------------------------------------ |
+| Padrões de falha do vibe check      | Requisitos de qualidade do PRD             |
+| Melhores saídas do vibe check       | Dataset de referência dos evals offline    |
+| Regressão num eval offline          | Investigação antes do release              |
+| Caso de borda novo no monitoramento | Dataset de referência e rubrica dos evals  |
+| Drift entre offline e online        | Reescrita do prompt e nova rodada de evals |
 
-Em funcionalidades de IA, **o PRD deixa de ser o primeiro passo e vira o segundo ou o terceiro**. O primeiro é o protótipo de prompt e a coleta de dados. E o PRD passa a tratar das expectativas sobre o comportamento da IA, não de uma lista de funcionalidades a entregar.
+Esse encadeamento é também o argumento do curso para inverter a ordem tradicional: **o PRD de uma funcionalidade de IA vem depois do primeiro vibe check**, e passa a tratar das expectativas sobre o comportamento da IA, não de uma lista de funcionalidades a entregar. A nota [PRDs AI-native](../prds-nativos-de-ia/) desenvolve esse formato.
 
-## Resumo
+## Em três ideias
 
-- **Olhe os dados:** a avaliação cobre o ciclo inteiro do produto de IA, com vibe checks no protótipo, evals offline na construção e monitoramento de usuários na otimização.
-- **Demo antes do memo:** o PRD de uma funcionalidade de IA vem depois do primeiro vibe check e trata das expectativas sobre a IA.
-- **Vibe checks:** revisões manuais de um protótipo com um dataset pequeno e variado, para sentir os pontos fortes e fracos do agente antes do PRD formal. Informais, mas sistemáticos.
-- **Avaliação offline:** pontuação automatizada das saídas contra um dataset guardado, antes de cada release, para verificar o efeito de mudanças de prompt ou de funcionalidades novas.
-- **Monitoramento de usuários:** avaliação online e contínua da experiência em produção, para capturar desempenho, regressões e casos de borda. Costuma usar uma amostra de 1% a 10% das sessões.
+- **Uma avaliação por fase.** Vibe check no protótipo, eval offline na construção, monitoramento na otimização. Parar na primeira é o erro mais comum.
+- **Demo antes do memo.** O protótipo e o vibe check vêm antes do PRD, porque os casos que importam só aparecem vendo o modelo trabalhar.
+- **O que produção ensina volta para o laboratório.** Casos novos do monitoramento entram no dataset, e a diferença entre a nota offline e a online é o drift a vigiar.

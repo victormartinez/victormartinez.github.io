@@ -1,187 +1,147 @@
 ---
 title: "3. PRDs AI-native"
-description: "Como escrever um PRD de produto de IA que define critérios de qualidade, saídas-ouro e rubrica de avaliação antes da primeira linha de código."
+description: "O que um PRD precisa dizer quando o produto é probabilístico: a barra de qualidade em vez da lista de funcionalidades, os três artefatos que a definem e a decisão de quando o agente diz que não sabe."
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-11-25
+atualizado: 2026-11-30
 ordem: 30
 # publicado: false <- descomente para tirar esta nota do ar
 ---
 
-## Visão geral
+## O documento certo para um produto que não repete a resposta
 
-O PRD tradicional costuma ser uma lista de funcionalidades em forma de user stories. Seu papel é organizar um backlog de capacidades a construir e entregar ao longo do tempo. Isso diz à engenharia **o que construir, mas não o que é "bom"**. Uma IA gera infinitas variações de um rascunho de e-mail. Quais delas são ótimas? **Um PRD _AI-native_ define critérios de qualidade, golden outputs e uma rubrica de avaliação antes do time de engenharia escrever a primeira linha de código.**
+Um PRD clássico é, no fundo, um backlog organizado: user stories que dizem à engenharia o que construir e em que ordem. Isso funciona quando o sistema é determinístico, porque "construído" e "funcionando" são a mesma coisa. Com IA, não são. Um agente que redige e-mails produz infinitas versões do mesmo rascunho, e a pergunta que o PRD tradicional não responde é qual delas é boa.
 
-### A v1 já nasce com as funcionalidades
+A proposta do módulo é trocar o objeto do documento: em vez de descrever um sistema a ser construído, o **PRD AI-native descreve a barra de qualidade que o sistema precisa atingir e o mecanismo para saber se atingiu**. Critérios de qualidade, saídas-ouro e rubrica entram antes da primeira linha de código.
 
-Agentes construídos sobre modelos de fronteira tem muitas capacidades _out-of-box_, só que com baixa confiabilidade. Por exemplo, o Claude Code tem ferramentas de programação lançadas em fevereiro de 2025. Das 7 grandes releases desde então, 5 foram melhorias de desempenho da capacidade que já existia no lançamento (programação agêntica), e só 2 trouxeram algo de fato novo:
+## Por que a lista de funcionalidades perdeu importância
 
-| Tipo | Releases |
-| --- | --- |
-| Novidade | Conectores de ferramentas via MCP; agentes em segundo plano |
+O argumento que sustenta a troca é empírico. Agentes construídos sobre modelos de fronteira já nascem com muita capacidade e pouca confiabilidade. O curso usa o Claude Code como exemplo: as ferramentas de programação existem desde o lançamento, em fevereiro de 2025, e das sete releases grandes desde então, cinco melhoraram o desempenho da capacidade original, e só duas trouxeram algo novo:
+
+| Tipo       | Releases                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Novidade   | Conectores de ferramentas via MCP; agentes em segundo plano                                                                                                                                       |
 | Desempenho | Templates de tarefa (SKILL.md); Agent Skills para Office e PDF; dicas de prompt e suporte a regras; busca de ferramentas com carregamento sob demanda de contexto; modelo novo com 1M de contexto |
 
-A maior parte do trabalho depois do lançamento foi deixar o produto melhor, não acrescentar funcionalidades.
+Se a maior parte do trabalho depois do lançamento é tornar o produto melhor no que ele já faz, o documento que orienta esse trabalho precisa falar de qualidade e de notas de desempenho, não de uma fila de features. Duas consequências:
 
-### O que muda no PRD
+- o PRD de IA se concentra em **definições de qualidade e metas de desempenho**;
+- ele **não é o primeiro passo**. Só vale escrevê-lo depois dos vibe checks e dos testes de prompt que mostram o que é possível, como descreve [o ciclo de vida de evals](../ciclo-de-vida-de-evals/).
 
-- Como a v1 de um produto agêntico já tem boa parte das funcionalidades, o PRD de IA se concentra em **definições de qualidade e notas de desempenho**.
-- O PRD de IA não é o primeiro passo do ciclo. Só deve ser escrito depois dos vibe checks iniciais (prototipagem manual) e de testes de prompt que mostrem o que é possível.
+## O que muda, seção a seção
 
-## PRD tradicional vs. PRD AI-native
+Vale ter a correspondência à mão, porque ela mostra que quase nada se perde: cada seção tradicional tem um sucessor com outra pergunta por trás.
 
-O PRD tradicional descreve um sistema que alguém vai construir. O PRD AI-native descreve a barra de qualidade que um sistema precisa atingir e o mecanismo para saber se ele atinge. O PRD define a barra de qualidade, não uma lista de funcionalidades.
+| PRD tradicional                 | PRD nativo de IA               | O que muda                                                 |
+| ------------------------------- | ------------------------------ | ---------------------------------------------------------- |
+| Objetivos e métricas de sucesso | Rubrica de avaliação           | De DAU e conversão para acurácia e latência                |
+| User stories e casos de uso     | Saídas-ouro                    | Mostram de forma concreta o que é "ótimo"                  |
+| Requisitos funcionais           | Lógica de prompt e ferramentas | Instruções de sistema, ferramentas de API, regras de falha |
+| Especificação de UX             | Substituída pelo protótipo     | O design fica implícito nas golden-outputs                 |
+| Perguntas em aberto             | Estratégia de dataset          | As incógnitas viram datasets a coletar                     |
+| (sem equivalente)               | Tratamento de _edge cases_     | O que fazer quando o modelo falha                          |
 
-| PRD tradicional | PRD nativo de IA | O que muda |
-| --- | --- | --- |
-| Objetivos e métricas de sucesso | Rubrica de avaliação | De DAU e conversão para acurácia e latência |
-| User stories e casos de uso | Saídas-ouro | Mostram de forma concreta o que é "ótimo" |
-| Requisitos funcionais | Lógica de prompt e ferramentas | Instruções de sistema, ferramentas de API, regras de falha |
-| Especificação de UX | Substituída pelo protótipo | O design fica implícito nas golden-outputs |
-| Perguntas em aberto | Estratégia de dataset | As incógnitas viram datasets a coletar |
-| (sem equivalente) | Tratamento de _edge cases_ | O que fazer quando o modelo falha |
+Três dessas peças carregam o peso do documento.
 
-Três componentes novos merecem atenção: _golden outputs_, rubricas e dataset.
+### Saídas-ouro: a qualidade mostrada, não descrita
 
-### Golden outputs
+Em vez de explicar o que é uma boa resposta, o PRD mostra. Para cada funcionalidade, exemplos concretos de saídas fortes, que fixam o padrão, e de saídas fracas, que marcam os limites e os modos de falha. Os exemplos que mais ensinam são os difíceis: entrada incompleta, instruções que se contradizem, contexto ambíguo. São esses casos que obrigam o time a decidir o que quer.
 
-Ancoram o entendimento de qualidade. Cada funcionalidade deve trazer exemplos concretos de saídas fortes e fracas. As fortes mostram o que é "ótimo". As fracas esclarecem os limites e os modos de falha. Os exemplos devem incluir também casos complicados: entradas incompletas, instruções contraditórias e contexto ambíguo. É nessas situações que as decisões de qualidade mais pesam.
+### Rubrica: a intuição posta em palavras
 
-### Rubrica de avaliação
+A rubrica converte o gosto do time em um padrão que todos leem igual. Nesta fase ela é deliberadamente qualitativa: diz o que importa e por quê, não como vai ser medido por máquina. Uma rubrica boa deixa claro o que acurácia significa naquele domínio, quais trade-offs são aceitáveis e quais falhas nunca passam. No PRD de exemplo, a rubrica já tem números: categorização acima de 92%, sentimento acima de 85%, latência abaixo de dois segundos, alucinação zero. A automação dessas medidas vem depois; a clareza vem antes.
 
-Traduz intuição em padrões compartilhados. Nesta fase a rubrica é propositalmente "de vibe": descreve o que importa e por quê, não como a medição será automatizada. Uma boa rubrica deixa claro o que acurácia significa no domínio, quais trade-offs são aceitáveis e quais falhas nunca são permitidas. A automação vem depois, a clareza vem primeiro.
+### Estratégia de dataset: as incógnitas viram coleta
 
-No PRD de exemplo do agente de triagem a rubrica é explícita: acurácia de categorização acima de 92%, precisão de sentimento acima de 85%, latência abaixo de dois segundos e taxa de alucinação zero.
+Os exemplos iniciais nunca cobrem o que os usuários reais vão fazer. Por isso o PRD traz um plano para capturar e rotular as variações que forem aparecendo, com o objetivo de descobrir quem são os usuários, em que eles diferem e onde o sistema tropeça. É a seção que substitui as "perguntas em aberto": cada dúvida vira um dado a coletar. O método para desenhar essa coleta é o User Input Grid, em [Princípios de análise de traces](../principios-de-analise-de-traces/).
 
-### Estratégia de curadoria do dataset
+> Dica: um PRD de IA sem exemplos de saídas-ouro é um PRD tradicional com outro título. O teste é abrir o documento e procurar o par entrada-saída mais difícil que ele traz. Se não há nenhum, o protótipo e o vibe check foram pulados, e é por aí que se corrige.
 
-Começa como exploração. Os exemplos iniciais nunca bastam: conforme usuários reais interagem com o sistema, surgem variações que ninguém previu. A especificação deve trazer um plano para capturar e rotular esses casos, para entender quem são os usuários, como eles diferem e onde o sistema tropeça. Com o tempo, essa exploração produz um dataset que reflete a realidade e não as suposições.
+## O PRD do agente de triagem, por dentro
 
-Em vez de ser teórico, o PRD em que a engenharia começa a trabalhar deve ter exemplos de saídas-ouro vindos de um conjunto variado de entradas. Por isso é crítico que o PM consiga prototipar e fazer vibe checks antes de escrever o PRD formal.
-
-## PRD de exemplo: triagem de tickets de suporte
-
-Os três componentes vitais aparecem juntos em um PRD curto, mas completo, do agente de triagem. Ele é escrito depois da prototipagem e vem acompanhado de um dataset-ouro de 50 linhas. O cabeçalho já mostra a diferença para um PRD comum: além do responsável, traz o status (prototipagem) e o modelo padrão usado.
+O módulo entrega um PRD completo, mas curto, para o agente de triagem de tickets de suporte que acompanha o curso. Ele foi escrito depois da prototipagem, vem com um dataset-ouro de 50 linhas e, já no cabeçalho, denuncia a diferença: além do responsável, traz o status (prototipagem) e o modelo padrão em uso.
 
 ![Diagrama "Anatomia de um PRD AI-native". À esquerda, o documento do PRD de triagem de tickets de suporte, de cima para baixo: cabeçalho com responsável, status "prototipagem" e modelo padrão; seção 1, problema e valor de negócio, em um parágrafo curto; seção 2, lógica de prompt e dataset, com o resumo da instrução de sistema e o dataset-ouro de 50 tickets em anexo; seção 3, especificação de ferramentas, em tabela com ferramenta, ação, entrada e para quê; seção 4, critérios de avaliação, em tabela com métrica, alvo e por que importa (categorização acima de 92%, sentimento acima de 85%, latência abaixo de 2 segundos, alucinação 0%); seção 5, tratamento de casos de borda, em lista; seção 6, protótipo e primeiros achados, em lista de achado e ação; seção 7, restrições técnicas, em lista com privacidade e custo. À direita, ao lado de cada seção, uma anotação com o formato dela e o que entra.](./anatomia-prd-ai-native.png)
 
-O PRD tem sete seções:
+As sete seções, com o que cada uma carrega no exemplo:
 
-| Seção | O que entra | No exemplo |
-| --- | --- | --- |
-| 1. Problema e valor de negócio | A dor e a solução em poucas linhas | As lideranças de suporte gastam cerca de 4 horas por dia etiquetando tickets, o que atrasa os casos prioritários. A solução é um agente em segundo plano que classifica em tempo real por intenção, sentimento e urgência |
-| 2. Lógica de prompt e dataset | Resumo da instrução de sistema e o dataset-ouro anexado | Categorizar em Técnico, Cobrança ou Pedido de funcionalidade; atribuir sentimento; sinalizar para um humano se Frustrado ou Irritado, qualquer que seja a categoria. Anexo: 50 tickets históricos com rótulos "ouro", usados em few-shot |
-| 3. Especificação de ferramentas | As APIs que o agente consulta antes de decidir, com ação, parâmetro e propósito | Ver a tabela de ferramentas abaixo |
-| 4. Critérios de avaliação | Métrica, alvo e por que importa | Ver a tabela de critérios abaixo |
-| 5. Tratamento de _edge cases_ | O que fazer quando o modelo não dá conta | Ver a lista abaixo |
-| 6. Protótipo e primeiros achados | Link para a demo interna e o que o vibe check mostrou | Ver a lista abaixo |
-| 7. Restrições técnicas | Privacidade e custo | Ver a lista abaixo |
+| Seção                            | O que entra                                                                     | No exemplo                                                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Problema e valor de negócio   | A dor e a solução em poucas linhas                                              | As lideranças de suporte gastam cerca de 4 horas por dia etiquetando tickets, o que atrasa os casos prioritários. A solução é um agente em segundo plano que classifica em tempo real por intenção, sentimento e urgência                |
+| 2. Lógica de prompt e dataset    | Resumo da instrução de sistema e o dataset-ouro anexado                         | Categorizar em Técnico, Cobrança ou Pedido de funcionalidade; atribuir sentimento; sinalizar para um humano se Frustrado ou Irritado, qualquer que seja a categoria. Anexo: 50 tickets históricos com rótulos "ouro", usados em few-shot |
+| 3. Especificação de ferramentas  | As APIs que o agente consulta antes de decidir, com ação, parâmetro e propósito | Ver a tabela de ferramentas abaixo                                                                                                                                                                                                       |
+| 4. Critérios de avaliação        | Métrica, alvo e por que importa                                                 | Ver a tabela de critérios abaixo                                                                                                                                                                                                         |
+| 5. Tratamento de _edge cases_    | O que fazer quando o modelo não dá conta                                        | Ver a lista abaixo                                                                                                                                                                                                                       |
+| 6. Protótipo e primeiros achados | Link para a demo interna e o que o vibe check mostrou                           | Ver a lista abaixo                                                                                                                                                                                                                       |
+| 7. Restrições técnicas           | Privacidade e custo                                                             | Ver a lista abaixo                                                                                                                                                                                                                       |
 
 ### Ferramentas
 
-| Ferramenta | Ação | Entrada | Para quê |
-| --- | --- | --- | --- |
-| Consulta de usuário | Consulta ao banco interno | E-mail do usuário | Saber se é cliente VIP ou Enterprise, para subir a prioridade |
-| Checagem de assinatura | API de cobrança | ID do cliente | Confirmar plano pago ativo antes de encaminhar ao suporte técnico prioritário |
-| Busca no Jira | API do Jira | Palavras-chave | Ver se já existe incidente ativo ou bug conhecido que bate com a reclamação |
-| Escrita no CRM | API do CRM | ID do ticket e etiqueta | Gravar a classificação final e a nota de sentimento no registro |
+| Ferramenta             | Ação                      | Entrada                 | Para quê                                                                      |
+| ---------------------- | ------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| Consulta de usuário    | Consulta ao banco interno | E-mail do usuário       | Saber se é cliente VIP ou Enterprise, para subir a prioridade                 |
+| Checagem de assinatura | API de cobrança           | ID do cliente           | Confirmar plano pago ativo antes de encaminhar ao suporte técnico prioritário |
+| Busca no Jira          | API do Jira               | Palavras-chave          | Ver se já existe incidente ativo ou bug conhecido que bate com a reclamação   |
+| Escrita no CRM         | API do CRM                | ID do ticket e etiqueta | Gravar a classificação final e a nota de sentimento no registro               |
 
 ### Critérios de avaliação
 
-| Métrica | Alvo | Por que importa |
-| --- | --- | --- |
+| Métrica                   | Alvo  | Por que importa                                                    |
+| ------------------------- | ----- | ------------------------------------------------------------------ |
 | Acurácia da categorização | > 92% | Evitar mandar problemas de cobrança para o time de desenvolvimento |
-| Precisão do sentimento | > 85% | Evitar alarmes falsos sobre usuários frustrados |
-| Latência | < 2 s | Precisa ser mais rápido que a triagem manual |
-| Taxa de alucinação | 0% | Nunca inventar IDs de ticket ou nomes de usuário |
+| Precisão do sentimento    | > 85% | Evitar alarmes falsos sobre usuários frustrados                    |
+| Latência                  | < 2 s | Precisa ser mais rápido que a triagem manual                       |
+| Taxa de alucinação        | 0%    | Nunca inventar IDs de ticket ou nomes de usuário                   |
 
-Evals genéricos de prateleira, como tom ou utilidade da resposta do LLM, não são métricas principais de sucesso neste fluxo.
+Repare no que ficou de fora: métricas genéricas de prateleira, como tom ou utilidade da resposta, não são critério principal neste fluxo. A rubrica é específica da tarefa.
 
-### Edge cases
+### Casos de borda, achados e restrições
 
-- **Fallback de baixa confiança:** se a confiança do modelo for menor que 0,7, não etiquetar automaticamente. O ticket vai para uma fila de revisão humana.
-- **Monitoramento de drift:** auditoria manual semanal em 5% dos tickets etiquetados pela IA.
-- **Ciclo de feedback:** uma pergunta para o time de suporte em cada ticket: "esta etiqueta está correta?" (sim ou não).
+O tratamento de casos de borda define três mecanismos: um **fallback** (confiança abaixo de 0,7 não etiqueta e manda para fila humana), uma **auditoria de drift** (revisão manual semanal de 5% dos tickets etiquetados) e um **ciclo de feedback** (uma pergunta sim/não ao suporte em cada ticket: a etiqueta está correta?).
 
-### Primeiros achados do protótipo
+A seção de primeiros achados registra o que o vibe check mostrou, sempre no par achado e ação:
 
-- Entradas muito curtas ("Socorro!") causam alucinação de categoria. Ação: criar um modo de "precisa de esclarecimento".
-- Cerca de 20% dos tickets trazem dois problemas (por exemplo, "não consigo entrar e preciso atualizar meus dados de cobrança"). O modelo atual pega só o primeiro. Ação: instruções de classificação com múltiplos rótulos.
-- O modelo teve dificuldade com sarcasmo. Ação: 5 exemplos de reclamação sarcástica entraram no dataset-ouro, para few-shot no prompt de sistema.
+- entradas curtíssimas ("Socorro!") geram categoria inventada; ação: um modo de "precisa de esclarecimento";
+- cerca de 20% dos tickets trazem dois problemas ("não consigo entrar e preciso atualizar meus dados de cobrança") e o modelo pega só o primeiro; ação: instruções de classificação com múltiplos rótulos;
+- sarcasmo confunde o modelo; ação: cinco exemplos sarcásticos entraram no dataset-ouro para few-shot.
 
-### Restrições técnicas
+As restrições técnicas são duas: remover dados pessoais (e-mails, telefones) com um pré-processador de regex antes de chamar o LLM, e manter o custo de categorização abaixo de US$ 0,01 por ticket.
 
-- **Privacidade:** remover todos os dados pessoais (e-mails, telefones) com um pré-processador de regex antes de enviar à API do LLM.
-- **Custo por ticket:** manter a categorização abaixo de US$ 0,01 para preservar o ROI.
+## A decisão que falta na maioria dos PRDs: quando dizer "não sei"
 
-## Quando o agente deve dizer "não sei"
+Quase todo PRD descreve o que o agente faz quando tudo dá certo. Raríssimos descrevem o que ele faz quando não tem base para responder. O módulo liga essa omissão diretamente às alucinações: muitas vezes o modelo não está quebrado, só nunca foi informado de que admitir incerteza era uma saída permitida.
 
-A maioria dos PRDs define o que o agente faz quando tudo corre bem. Poucos definem o que ele faz quando não sabe. Essa lacuna produz alucinações, e não porque o modelo está quebrado: ninguém disse a ele que admitir incerteza era uma opção.
+O limiar do "não sei" é decisão de produto e varia com o custo do erro. Um assistente jurídico que inventa jurisprudência é um passivo; uma ferramenta de brainstorming que põe ressalva em tudo é inútil. O ponto certo depende de qual modo de falha assusta mais.
 
-O limiar do "não sei" é uma decisão de produto. Pertence ao PRD e muda conforme o domínio:
+|                | Conservador                                                    | Permissivo                                                                     |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Custo da falha | Alto                                                           | Baixo                                                                          |
+| Onde se aplica | Jurídico, médico, financeiro e produtos próximos de compliance | Pesquisa, brainstorming e ferramentas exploratórias                            |
+| Comportamento  | Recusar quando a evidência é ambígua ou contraditória          | Sintetizar e acrescentar ressalvas; resguardar-se demais estraga a experiência |
 
-- um assistente de documentos jurídicos que inventa uma citação de jurisprudência é um passivo;
-- uma ferramenta de brainstorming que se resguarda em toda sugestão é inútil;
-- o limiar certo depende do modo de falha que mais assusta.
+No modo conservador, o agente recusa quando a informação não está nos documentos recuperados, quando as fontes se contradizem ou quando a evidência é ambígua, e uma resposta como "não tenho informação suficiente para responder isso com precisão" conta como sucesso. Os dois erros de calibragem são os quadrantes cruzados: risco alto com limiar baixo é a zona de alucinação; risco baixo com agente que recusa demais é experiência ruim.
 
-### Conservador ou permissivo
+### O que o PRD especifica e como se acompanha
 
-| | Conservador | Permissivo |
-| --- | --- | --- |
-| Custo da falha | Alto | Baixo |
-| Onde se aplica | Jurídico, médico, financeiro e produtos próximos de compliance | Pesquisa, brainstorming e ferramentas exploratórias |
-| Comportamento | Recusar quando a evidência é ambígua ou contraditória | Sintetizar e acrescentar ressalvas; resguardar-se demais estraga a experiência |
+No documento: o limiar de confiança por tipo de consulta, a frase exata da recusa (dizer que a pergunta está fora do que o agente tem de informação confiável é mais útil do que um "não sei" seco) e o que o agente oferece no lugar: um caminho alternativo, uma sugestão de reformulação ou um escalonamento.
 
-Na abordagem conservadora, o agente se recusa a responder quando:
+Em produção, a taxa de "não sei" vira um indicador com três faixas:
 
-- a informação relevante não está nos principais documentos recuperados;
-- as fontes recuperadas se contradizem;
-- a evidência é ambígua.
+| Taxa de recusa                              | Leitura                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| Acima de 30%                                | A recuperação está falhando e os usuários batem em becos sem saída |
+| Entre 10% e 20%                             | Faixa-alvo para a maioria das aplicações corporativas              |
+| Abaixo de 5% (base de conhecimento fechada) | O agente provavelmente está preenchendo lacunas com invenção       |
 
-Nesse caso, "não tenho informação suficiente para responder isso com precisão" é um estado de sucesso, não uma falha.
+> Dica: a faixa de 10% a 20% é um ponto de partida, não uma meta universal. O que ela ensina é que recusa demais e recusa de menos são ambas falhas, e que a taxa precisa ser olhada junto com a análise dos traces em que a recusa aconteceu.
 
-Os dois erros de calibragem ficam nos outros quadrantes: risco alto com limiar baixo é a zona de perigo (risco de alucinação), e risco baixo com um agente que recusa demais é UX ruim.
+## O que isso faz com o papel de PM
 
-### Como especificar no PRD
+A soma dessas mudanças desloca o tempo de quem lidera produto para o espaço da solução. Entender o problema continua sendo responsabilidade do PM, mas a parte pesada passa a ser definir e medir qualidade: testar variações de prompt, revisar traces pessoalmente em busca de padrões, escrever e iterar rubricas, rotular datasets para calibrar juízes automatizados. É trabalho voltado à solução, e é por ele que se constrói intuição sobre os modos de falha do agente.
 
-Definir o limiar de confiança por tipo de consulta e a linguagem exata que o agente usa ao recusar. "Sua pergunta está fora do que eu tenho de informação confiável" é mais útil que "não sei". Especificar também o que o agente oferece no lugar:
+O curso é direto sobre o custo de delegar isso inteiro para engenharia de ML: o time descobre que o "product taste" faz falta, e o desenvolvimento desacelera. Engenharia implementa a rubrica; definir o que é "ótimo" para quem usa é tarefa de produto.
 
-- um caminho alternativo;
-- uma sugestão de como reformular a pergunta;
-- um escalonamento.
+## Em três ideias
 
-### Como medir
-
-Acompanhar a taxa de "não sei" em produção:
-
-- **acima de 30%:** a recuperação está falhando e os usuários estão batendo em becos sem saída;
-- **abaixo de 5%** em um sistema limitado a uma base de conhecimento: sinal de que o agente está preenchendo lacunas com invenção em vez de admitir;
-- **de 10% a 20%:** a faixa-alvo para a maioria das aplicações corporativas.
-
-## A virada para o espaço da solução e a análise de traces
-
-O trabalho de produto em IA pede mais tempo **definindo e refinando a solução** do que o papel tradicional de PM pedia. Entender o problema continua sendo responsabilidade do PM, mas o trabalho pesado está em definir e medir qualidade. Prototipar e criar intuição sobre os modos de falha de um agente é trabalho voltado à solução.
-
-Isso leva à **análise de traces**: revisar o registro completo de uma interação entre a entrada (do usuário) e as saídas geradas pelo LLM.
-
-PMs de produtos de IA gastam bastante tempo testando variações de prompt, e também:
-
-- revisando traces pessoalmente para identificar padrões;
-- escrevendo e iterando rubricas de avaliação;
-- rotulando datasets para calibrar juízes automatizados.
-
-Times que deixam esse trabalho só com engenheiros de ML descobrem rápido que o "product taste" importa, e o desenvolvimento fica mais lento. Um engenheiro consegue implementar a rubrica, mas não consegue definir o que é "ótimo" para os usuários. Isso é trabalho do PM.
-
-## Resumo
-
-- **Foco em qualidade, não em funcionalidades:** o PRD tradicional lista funcionalidades e user stories e diz à engenharia o que construir. O PRD AI-native se concentra em definições de qualidade e notas de desempenho, e diz o que é "bom".
-- **O ciclo de desenvolvimento muda:** o PRD de IA é escrito depois dos vibe checks iniciais e de testes de prompt que mostram o que é possível.
-- **O papel do PM muda:** mais tempo definindo e refinando a solução, prototipando, revisando traces pessoalmente, escrevendo rubricas e rotulando datasets.
-- **Desempenho é o principal tipo de release:** a maioria das releases de um produto AI-native melhora capacidades que já existem, porque a qualidade pede refino contínuo.
-
-### Definições
-
-- **PRD AI-native:** descreve a barra que um sistema probabilístico precisa atingir, com foco em definições de qualidade e notas de desempenho. É escrito depois da prototipagem inicial.
-- **Saídas-ouro:** exemplos concretos de pares de entrada e saída, fortes e fracos, que ancoram o entendimento de qualidade do time e esclarecem os modos de falha.
-- **Rubrica de avaliação:** padrões compartilhados que traduzem a intuição de produto em critérios mensuráveis, como acurácia, taxa de alucinação e latência. A clareza da rubrica vem antes da automação.
-- **Estratégia de curadoria do dataset:** plano para capturar e rotular dados de interações reais, para descobrir variações continuamente e melhorar o agente.
-- **Análise de traces:** revisão do registro completo de uma interação entre a entrada do usuário e as saídas geradas pelo LLM.
+- **O PRD define a barra, não a lista.** Critérios de qualidade, saídas-ouro e rubrica substituem user stories, porque a v1 já tem as funcionalidades e o que falta é confiabilidade.
+- **Ele vem depois do protótipo.** Sem vibe check não há exemplos difíceis para mostrar, e sem exemplos o documento volta a ser tradicional.
+- **"Não sei" é especificação.** O limiar de recusa, a frase e a alternativa oferecida são decisões de produto, e a taxa de recusa em produção diz se foram bem calibradas.

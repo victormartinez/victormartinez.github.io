@@ -1,46 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t3">
-  <title id="t3">Um fluxo, vários traces: a geração de slides e a reescrita de um slide são traces separados, cada um com seu conteúdo</title>
+  <title id="t3">A sessão de um usuário numa ferramenta de slides, com os dois trechos que viram traces separados</title>
   <style>
     :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
     @media (prefers-color-scheme: dark){
       :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
     }
     text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
-    .h{font-size:13px;font-weight:700;text-anchor:middle}
-    .sub{font-size:11.5px;fill:var(--muted);text-anchor:middle}
-    .in{font-size:11.5px;font-weight:600;text-anchor:middle}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .step{font-size:11.5px;text-anchor:middle}
     .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
     .capl{font-size:11.5px;fill:var(--muted)}
-    .acx{font-size:13px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .acx{font-size:12px;font-weight:700;fill:var(--accent);text-anchor:middle}
     .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
-    .plain{fill:none;stroke:var(--line);stroke-width:1.4}
-    .row{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
-    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .nodeA{fill:var(--fill);stroke:var(--accent);stroke-width:2}
+    .axis{fill:none;stroke:var(--muted);stroke-width:1.6;marker-end:url(#ar)}
+    .brace{fill:none;stroke:var(--accent);stroke-width:1.6}
+    .box{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
   </style>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
   </defs>
-  <text class="capl" x="24" y="22">cada tarefa feita por um agente distinto produz o próprio trace</text>
 
-  <rect class="plain" x="24" y="36" width="346" height="248" rx="8"/>
-  <text class="acx" x="197" y="60">Trace 1</text>
-  <text class="sub" x="197" y="78">geração de slides</text>
-  <rect class="node" x="44" y="92" width="130" height="30" rx="5"/><text class="in" x="109" y="111">outline do usuário</text>
-  <path class="ln" d="M178 107 L 216 107"/>
-  <rect class="node" x="220" y="92" width="130" height="30" rx="5"/><text class="in" x="285" y="111">slides gerados</text>
-  <rect class="row" x="44" y="136" width="306" height="26" rx="4"/><text class="cap" x="197" y="153">outline enviado + prompt de geração</text>
-  <rect class="row" x="44" y="168" width="306" height="26" rx="4"/><text class="cap" x="197" y="185">conteúdo dos slides gerado</text>
-  <rect class="row" x="44" y="200" width="306" height="26" rx="4"/><text class="cap" x="197" y="217">passos intermediários de raciocínio</text>
-  <rect class="row" x="44" y="232" width="306" height="26" rx="4"/><text class="cap" x="197" y="249">tokens, latência, versão do modelo</text>
+  <text class="capl" x="24" y="22">para quem usa, uma tarefa só</text>
+  <path class="axis" d="M40 70 L 730 70"/>
 
-  <rect class="plain" x="390" y="36" width="346" height="248" rx="8"/>
-  <text class="acx" x="563" y="60">Trace 2</text>
-  <text class="sub" x="563" y="78">reescrita de um slide</text>
-  <rect class="node" x="410" y="92" width="130" height="30" rx="5"/><text class="in" x="475" y="111">seleciona um slide</text>
-  <path class="ln" d="M544 107 L 582 107"/>
-  <rect class="node" x="586" y="92" width="130" height="30" rx="5"/><text class="in" x="651" y="111">slide revisado</text>
-  <rect class="row" x="410" y="136" width="306" height="26" rx="4"/><text class="cap" x="563" y="153">instruções de reescrita em vários turnos</text>
-  <rect class="row" x="410" y="168" width="306" height="26" rx="4"/><text class="cap" x="563" y="185">a saída de cada iteração</text>
-  <rect class="row" x="410" y="200" width="306" height="26" rx="4"/><text class="cap" x="563" y="217">a ida e volta colaborativa</text>
-  <rect class="row" x="410" y="232" width="306" height="26" rx="4"/><text class="cap" x="563" y="249">tokens, latência, versão do modelo</text>
+  <circle class="node" cx="90" cy="70" r="8"/>
+  <text class="step" x="90" y="50">cria do template</text>
+
+  <circle class="nodeA" cx="230" cy="70" r="8"/>
+  <text class="step" x="230" y="50">envia o outline</text>
+
+  <circle class="node" cx="370" cy="70" r="8"/>
+  <text class="step" x="370" y="50">edita slides à mão</text>
+
+  <circle class="nodeA" cx="510" cy="70" r="8"/>
+  <text class="step" x="510" y="50">pede a reescrita de um</text>
+
+  <circle class="nodeA" cx="650" cy="70" r="8"/>
+  <text class="step" x="650" y="50">itera na reescrita</text>
+
+  <text class="capl" x="24" y="108">para quem analisa, dois traces, de agentes diferentes</text>
+
+  <path class="brace" d="M190 120 L190 128 L270 128 L270 120"/>
+  <rect class="box" x="130" y="136" width="200" height="140" rx="6"/>
+  <text class="acx" x="230" y="158">Trace 1: geração</text>
+  <text class="cap" x="230" y="176">um disparo: outline vira deck</text>
+  <text class="cap" x="230" y="200">outline + prompt de geração</text>
+  <text class="cap" x="230" y="216">conteúdo dos slides gerado</text>
+  <text class="cap" x="230" y="232">passos intermediários</text>
+  <text class="cap" x="230" y="248">tokens, latência, versão</text>
+
+  <path class="brace" d="M470 120 L470 128 L690 128 L690 120"/>
+  <rect class="box" x="440" y="136" width="280" height="140" rx="6"/>
+  <text class="acx" x="580" y="158">Trace 2: reescrita</text>
+  <text class="cap" x="580" y="176">vários turnos: um agente colaborativo</text>
+  <text class="cap" x="580" y="200">as instruções de cada turno</text>
+  <text class="cap" x="580" y="216">a saída de cada iteração</text>
+  <text class="cap" x="580" y="232">a ida e volta inteira</text>
+  <text class="cap" x="580" y="248">tokens, latência, versão</text>
+
+  <text class="capl" x="24" y="294">cada tarefa feita por um agente distinto é o próprio trace; juntá-los esconderia qual dos dois falha</text>
 </svg>
