@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t1">
+  <title id="t1">A análise de traces é a base: traces reais, revisão manual, falhas nomeadas e exemplos de referência alimentam a avaliação automatizada</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capl{font-size:11.5px;fill:var(--muted)}
+    .acx{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .nodeA{fill:none;stroke:var(--accent);stroke-width:2}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .lnA{fill:none;stroke:var(--accent);stroke-width:1.8;marker-end:url(#arA)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+  </defs>
+  <text class="capl" x="24" y="24">Antes de automatizar a avaliação, entenda como o sistema se comporta de fato</text>
+
+  <rect class="node" x="24" y="44" width="160" height="78" rx="6"/>
+  <text class="h" x="104" y="66">Traces reais</text>
+  <text class="cap" x="104" y="86">entradas e saídas</text>
+  <text class="cap" x="104" y="102">reais de produção</text>
+
+  <path class="ln" d="M188 83 L 204 83"/>
+  <rect class="node" x="208" y="44" width="160" height="78" rx="6"/>
+  <text class="h" x="288" y="66">Revisão manual</text>
+  <text class="cap" x="288" y="86">observar o que aconteceu,</text>
+  <text class="cap" x="288" y="102">não o que se esperava</text>
+
+  <path class="ln" d="M372 83 L 388 83"/>
+  <rect class="node" x="392" y="44" width="160" height="78" rx="6"/>
+  <text class="h" x="472" y="66">Nomear falhas</text>
+  <text class="cap" x="472" y="86">identificar e rotular</text>
+  <text class="cap" x="472" y="102">modos de falha recorrentes</text>
+
+  <path class="ln" d="M556 83 L 572 83"/>
+  <rect class="node" x="576" y="44" width="160" height="78" rx="6"/>
+  <text class="h" x="656" y="66">Exemplos de referência</text>
+  <text class="cap" x="656" y="86">saídas-ouro</text>
+  <text class="cap" x="656" y="102">e casos de borda</text>
+
+  <path class="lnA" d="M380 122 L 380 158"/>
+  <text class="capl" x="390" y="144">alimenta</text>
+
+  <rect class="nodeA" x="24" y="162" width="712" height="62" rx="6"/>
+  <text class="acx" x="380" y="186">Avaliação automatizada que reflete a experiência real do usuário</text>
+  <text class="cap" x="380" y="208">evals offline, juízes LLM e monitoramento online, ancorados em observação</text>
+</svg>

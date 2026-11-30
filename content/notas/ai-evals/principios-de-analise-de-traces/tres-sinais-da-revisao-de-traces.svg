@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t5">
+  <title id="t5">Três sinais que emergem da revisão de traces: falhas duras, problemas leves de qualidade e diferenciais a reforçar</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:13px;font-weight:700;text-anchor:middle}
+    .hA{font-size:13px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capA{font-size:11px;fill:var(--accent);text-anchor:middle}
+    .in{font-size:11.5px;text-anchor:middle}
+    .plain{fill:none;stroke:var(--line);stroke-width:1.4}
+    .plainA{fill:none;stroke:var(--accent);stroke-width:2}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.2}
+    .nodeA{fill:none;stroke:var(--accent);stroke-width:1.4}
+  </style>
+
+  <rect class="plain" x="24" y="20" width="220" height="240" rx="8"/>
+  <text class="h" x="134" y="44">Falhas duras</text>
+  <text class="cap" x="134" y="60">quebras de desempenho</text>
+  <rect class="node" x="44" y="72" width="180" height="26" rx="4"/><text class="in" x="134" y="89">fatos alucinados</text>
+  <rect class="node" x="44" y="104" width="180" height="26" rx="4"/><text class="in" x="134" y="121">restrições do usuário ignoradas</text>
+  <rect class="node" x="44" y="136" width="180" height="26" rx="4"/><text class="in" x="134" y="153">falha ao chamar ferramentas</text>
+  <rect class="node" x="44" y="168" width="180" height="26" rx="4"/><text class="in" x="134" y="185">partes do pedido ignoradas</text>
+  <rect class="node" x="44" y="200" width="180" height="26" rx="4"/><text class="in" x="134" y="217">contexto crítico truncado</text>
+
+  <rect class="plain" x="270" y="20" width="220" height="240" rx="8"/>
+  <text class="h" x="380" y="44">Problemas leves</text>
+  <text class="cap" x="380" y="60">lacunas de qualidade</text>
+  <rect class="node" x="290" y="72" width="180" height="26" rx="4"/><text class="in" x="380" y="89">tom fora do lugar</text>
+  <rect class="node" x="290" y="104" width="180" height="26" rx="4"/><text class="in" x="380" y="121">correto, mas inútil</text>
+  <rect class="node" x="290" y="136" width="180" height="26" rx="4"/><text class="in" x="380" y="153">sem pista do próximo passo</text>
+  <rect class="node" x="290" y="168" width="180" height="26" rx="4"/><text class="in" x="380" y="185">verboso ou raso</text>
+
+  <rect class="plainA" x="516" y="20" width="220" height="240" rx="8"/>
+  <text class="hA" x="626" y="44">Diferenciais</text>
+  <text class="cap" x="626" y="60">sinais positivos a reforçar</text>
+  <rect class="nodeA" x="536" y="72" width="180" height="40" rx="4"/><text class="in" x="626" y="89">faz as perguntas certas</text><text class="in" x="626" y="104">de esclarecimento</text>
+  <rect class="nodeA" x="536" y="118" width="180" height="40" rx="4"/><text class="in" x="626" y="135">formato de saída</text><text class="in" x="626" y="150">consistentemente único</text>
+  <text class="capA" x="626" y="196">não só corrija falhas:</text>
+  <text class="capA" x="626" y="212">reforce o que é ótimo</text>
+</svg>
