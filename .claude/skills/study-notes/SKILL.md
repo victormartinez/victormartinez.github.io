@@ -1,0 +1,188 @@
+---
+name: study-notes
+description: Transforma a aba do Google Chrome que o usuário está estudando (lição de curso, módulo, curso inteiro ou artigo) em notas de estudo do site, em content/notas/, decidindo se o conteúdo entra num tema existente ou abre um novo e se vira uma nota ou um tema com sub-notas. Recolhe os links da página numa seção ou nota de referências com TL;DR de cada um, escrito em segundo plano pelo agente tldr-writer. Funciona de forma incremental, a cada avanço no curso. Use quando o usuário pedir para anotar, documentar ou registrar o que está estudando, "anota essa aba", "próxima lição", "documenta esse curso".
+argument-hint: "[tema/sub-tema sugerido]"
+---
+
+# Study notes: da aba do Chrome para `content/notas/`
+
+Entrada: a aba que o usuário indicou no Chrome. Saída: notas no formato do site,
+gravadas em disco. **Salvar não publica**: quem manda para o ar é o dono, com
+`make publicar`. Argumento opcional: `$ARGUMENTS` (um caminho de nota sugerido,
+que vale como preferência do dono na decisão de organização).
+
+Leia antes, se ainda não estiverem no contexto: `content/notas/README.md`
+(formato), `content/notas/ai-evals/ciclo-de-vida-de-evals/index.md` (modelo de
+estilo e profundidade de uma nota) e `content/notas/ai-evals/materiais/index.md`
+(modelo de referências com TL;DR).
+
+## 1. Ler a aba
+
+Carregue a skill `anthropic-skills:chrome-browser` e as ferramentas
+`mcp__claude-in-chrome__*` em uma só chamada de ToolSearch. Chame
+`tabs_context_mcp` e **trabalhe na aba que o usuário indicou**; se houver mais de
+uma candidata, pergunte qual. Não navegue para outras lições por conta própria:
+a unidade de trabalho é a aba. Leia a página como texto (`read_page` ou
+`get_page_text`); role e expanda seções recolhidas quando o conteúdo estiver
+fracionado na mesma página.
+
+Anote, porque os passos seguintes dependem disso:
+
+- título do curso ou artigo, autor ou plataforma, URL;
+- a unidade atual (lição N de M, módulo, capítulo) e o sumário do curso, se
+  estiver visível;
+- se é um artigo avulso, uma lição, um módulo ou o curso inteiro;
+- **todos os links do conteúdo**, com o texto âncora e a frase em que aparecem.
+  Conteúdo é o corpo da lição ou do artigo. Fica de fora o que é da plataforma:
+  menu, "próxima lição", login, compartilhar, rodapé, e links para outras
+  lições do mesmo curso (elas são o curso, não referência). A URL do próprio
+  curso ou da página inicial dele conta como fonte.
+
+Se a aba não for conteúdo de estudo (tela de login, lista de cursos, vídeo sem
+transcrição, página vazia), diga isso e pare.
+
+## 2. Ler a árvore de notas
+
+```bash
+./scripts/com-node.sh node .claude/skills/study-notes/scripts/arvore.mjs
+```
+
+A saída traz, por nota, título, `ordem`, estágio, descrição, quantos TL;DR estão
+pendentes e as URLs citadas no corpo. Com ela responda: algum tema já cobre este
+assunto? Alguma nota já cita esta URL ou este curso? Que lições deste curso já
+foram anotadas? Quais dos links recolhidos já têm entrada?
+
+## 3. Decidir a organização
+
+Decida e **escreva a decisão em uma frase** antes de criar qualquer arquivo
+("Entra como sub-nota de `ai-evals`, lição 4 do curso X, ordem 40; os 3 links
+vão para `ai-evals/materiais`").
+
+- **Tema existente ou novo.** O critério é o assunto, não o curso: um curso de
+  Kubernetes entra em `kubernetes/` mesmo que a nota existente tenha vindo de um
+  livro. Tema novo só quando nenhum tema cobre o assunto. Nome do tema é o
+  assunto em pt-BR, não o nome do curso.
+- **Uma nota ou um tema com sub-notas.** Artigo ou lição curta vira uma nota.
+  Curso com várias lições vira um tema (o `index.md` é o roteiro) com uma
+  sub-nota por lição ou por módulo. Se o curso é sobre um assunto que já tem
+  tema, ele vira uma sub-árvore desse tema, não um tema novo.
+- **Sequência.** Sub-notas de curso levam o número no título (`"3. PRDs
+AI-native"`) e `ordem` em passos de 10, na ordem do curso. Número no título e
+  `ordem` precisam concordar.
+- **Onde ficam as referências.** Depende do que a página é:
+  - **artigo avulso**, que vira uma nota só: uma seção `## Referências` no fim
+    da própria nota;
+  - **parte de algo maior** (lição, módulo, curso, série): a sub-nota
+    `materiais` do tema (`"Materiais para aprofundar"`, `ordem: 90`), que
+    acumula os links de todas as sessões. A fonte (o curso, o livro) entra em
+    "Cursos e livros"; os links citados nas lições, nas seções por tipo
+    ("Artigos", "Vídeos", "Ferramentas e benchmarks", "Documentação").
+- **Dúvida real** entre duas organizações: pergunte com as duas opções e a sua
+  recomendação. Fora disso, decida e siga. Se `$ARGUMENTS` trouxe um caminho,
+  ele vence, a menos que crie uma nota órfã ou duplique um tema.
+
+## 4. Não duplicar
+
+Se a lição já tem nota, **atualize** essa nota. Se a aba cobre lições já
+anotadas e lições novas, anote só as novas. Link que já tem entrada em
+`materiais` ou na seção de referências não entra de novo; se a entrada antiga
+estiver "Ainda sem TL;DR.", inclua a URL no lote do passo 6 para completar.
+Chamar a skill duas vezes na mesma aba não pode criar uma segunda nota nem uma
+segunda entrada.
+
+## 5. Criar e escrever a nota
+
+Crie a nota com o formato do repositório, nunca com frontmatter escrito à mão:
+
+```bash
+make nova-nota CAMINHO="tema/sub-tema" TITULO="3. Título da lição" DESCRICAO="Uma frase."
+```
+
+Ele cria os `index.md` dos ancestrais que faltarem (ajuste título e descrição
+deles depois). Em seguida edite o `index.md` gerado: preencha o corpo abaixo do
+frontmatter e, no frontmatter, só troque o valor de linhas existentes
+(`ordem`, `atualizado`, `description`); não acrescente chaves nem mude a forma.
+
+Estilo da nota, igual ao modelo de evals:
+
+- português do Brasil, **síntese com palavras próprias**; termos técnicos
+  consagrados ficam em inglês; títulos de obras e nomes de ferramentas, no
+  original;
+- `##` por ideia central (o índice lateral nasce delas a partir de 3), `###`
+  para desdobramentos; tabela para comparação; lista numerada para processo;
+  `> Dica:` para a armadilha ou o conselho prático;
+- `description` de uma frase que resume a nota (vai para a listagem e o
+  `<meta>`);
+- nada que não esteja na página. Se ela só introduz o assunto, a nota diz isso.
+  Trechos literais só quando a formulação original importa, curtos e entre
+  aspas;
+- **links saem do corpo**: no texto, cite a obra pelo nome ("como propõe Hamel
+  Husain em Your AI Product Needs Evals") e deixe o link para a seção ou nota de
+  referências. Exceção: link para outra nota do site, por caminho relativo
+  (`[O Flywheel de IA](../o-flywheel-de-ia/)`), fica no corpo;
+- imagem só quando o diagrama for essencial e não couber em tabela: salve na
+  pasta da nota com nome slugificado, referencie por caminho relativo com `alt`
+  descritivo.
+
+## 6. Referências com TL;DR, em segundo plano
+
+Assim que a lista de links novos estiver fechada, **antes** de escrever o corpo
+da nota, dispare o agente `tldr-writer` (Agent tool, `subagent_type:
+"tldr-writer"`, em segundo plano) com um lote só: todas as URLs novas, cada uma
+com o texto âncora e a frase em que foi citada, mais o nome do curso ou artigo.
+Ele devolve um bloco por URL com `tipo`, `status`, `secao` e a `entrada` pronta
+no formato do modelo. Enquanto ele trabalha, você escreve a nota.
+
+Grave as entradas em duas etapas, para nada se perder se a sessão acabar antes:
+
+1. **Agora, com o que você já sabe.** Escreva cada link no lugar decidido no
+   passo 3, na seção certa, como uma linha de lista com o título, o link e uma
+   frase tirada do contexto, terminando em "Ainda sem TL;DR." (a mesma marca que
+   `ai-evals/materiais` usa).
+2. **Quando o agente responder.** Substitua a linha provisória pela `entrada`
+   devolvida, na `secao` indicada; crie a seção se ainda não existir, mantendo a
+   ordem "Cursos e livros", "Artigos", "Vídeos", "Documentação", "Ferramentas e
+   benchmarks". Para `status: inacessivel`, mantenha a linha com "Ainda sem
+   TL;DR." e diga isso na resposta final.
+
+Nunca escreva um TL;DR de cabeça: ou vem do agente, que leu a página, ou fica a
+marca de pendente. Links que já existiam com "Ainda sem TL;DR." entram no mesmo
+lote.
+
+## 7. Atualizar o tema
+
+No `index.md` do tema: uma linha de roteiro por sub-nota (por onde começar, o
+que cada uma cobre), a `atualizado` de hoje e, se for curso em andamento, uma
+linha de progresso ("Lições 1 a 4 de 12 anotadas"). Garanta que a sub-nota
+`materiais` existe e tem a fonte do curso em "Cursos e livros".
+
+## 8. Verificar
+
+```bash
+./scripts/com-node.sh node .claude/skills/study-notes/scripts/arvore.mjs --check <slug-criado> <slug-do-tema> <slug-do-tema>/materiais
+```
+
+Erros (sem título, órfã, `ordem` repetida) precisam ser corrigidos. Avisos nas
+notas passadas (sem descrição, sem seção `##`, corpo vazio) também, porque são
+as notas que você acabou de escrever. TL;DR pendente aparece na saída e é
+esperado só para link inacessível ou se o agente ainda não respondeu. Rode
+`make build` só quando criou ou moveu pastas; para uma lição nova dentro de tema
+existente, o check basta.
+
+## 9. Responder
+
+Poucas linhas: o que foi anotado e onde (caminho em `content/notas/` e a URL
+futura em `/notas-de-estudo/...`), a decisão de organização, quantas
+referências entraram e quantas ficaram sem TL;DR (e por quê), o que ficou de fora
+e o lembrete de que publicar é `make publicar MSG="..."`. Se o agente ainda não
+respondeu quando for responder, diga que as entradas estão provisórias e
+complete-as quando a notificação chegar.
+
+## Limites
+
+- Não publicar, não commitar, não rodar `make publicar`.
+- Não tocar em notas de outros temas além dos ajustes de índice descritos.
+- Não transcrever o curso: a nota é síntese de estudo, não cópia do material.
+- Não inventar TL;DR: só o agente, que leu a página, escreve um.
+- Não decidir pelo dono o que é produto do site (ligar seção, mudar textos fora
+  de `content/notas/`).
