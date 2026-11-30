@@ -121,14 +121,49 @@ Estilo da nota, igual ao modelo de evals:
 - `description` de uma frase que resume a nota (vai para a listagem e o
   `<meta>`);
 - nada que não esteja na página. Se ela só introduz o assunto, a nota diz isso.
-  Trechos literais só quando a formulação original importa, curtos e entre
-  aspas;
+  Mas nada que esteja na página do jeito que está: a nota é reescrita, não
+  transcrita nem traduzida frase a frase (regras em "Sem plágio", abaixo);
 - **links saem do corpo**: no texto, cite a obra pelo nome ("como propõe Hamel
   Husain em Your AI Product Needs Evals") e deixe o link para a seção ou nota de
   referências. Exceção: link para outra nota do site, por caminho relativo
   (`[O Flywheel de IA](../o-flywheel-de-ia/)`), fica no corpo;
 - imagem da página entra na nota como **versão recriada** (passo 6), no ponto
   do texto em que a original aparece.
+
+### Sem plágio: síntese, não cópia
+
+A nota vai ao ar com o nome do dono, em cima de material de terceiros. Ela
+precisa ser uma obra própria sobre o que foi estudado, não uma reprodução, e
+isso tem de valer na construção, não só no resultado. Restrições que não podem
+ser relaxadas:
+
+- **Escreva a partir do que entendeu, não da página.** Primeiro anote, no
+  passo 1, as ideias, os dados e os exemplos; depois feche a página mentalmente
+  e escreva a nota a partir dessas anotações. Traduzir o texto da página
+  parágrafo a parágrafo, mesmo trocando palavras, é cópia.
+- **Estrutura própria.** A ordem das seções, os títulos de `##` e `###` e o
+  recorte das ideias são decisões suas, pelo que faz sentido para estudo. Não
+  espelhe a sequência de títulos e parágrafos da página. Agrupe o que a página
+  espalha, resuma o que ela estica, destaque o que ela enterra.
+- **Citação literal é exceção, curta e marcada.** Só quando a formulação
+  original importa (uma definição canônica, um lema do autor): no máximo umas
+  15 palavras, entre aspas, atribuída no próprio texto ("como diz o módulo",
+  "nas palavras de Husain"). Poucas por nota. Fora das aspas, nenhuma frase da
+  nota pode ser uma tradução direta de uma frase da página.
+- **Dados são informação, prosa é autoria.** Nomes, números, listas de itens,
+  rótulos de diagrama, exemplos de dataset e trechos de código de exemplo podem
+  ser reproduzidos, porque são o conteúdo em si; o texto que os apresenta e
+  explica é seu. Exemplos narrados (um caso, uma história de empresa) são
+  recontados com as suas palavras, não copiados.
+- **Acrescente leitura própria.** Toda nota tem algo que a página não tem:
+  ligações com outras notas do site, uma `> Dica:` que sintetiza a lição
+  prática, uma tabela que compara o que a página só descreve, um resumo final
+  com as ideias centrais reorganizadas.
+- **Atribuição sempre.** A fonte aparece no `index.md` do tema (nome do curso
+  ou do autor) e em `materiais` ou na seção de referências, com link. Isso é
+  crédito, não licença: material atribuído e copiado continua sendo cópia.
+- **Tradução não é reescrita.** O original em inglês não torna a nota em pt-BR
+  uma obra nova. Vale a mesma régua que valeria se a página fosse em português.
 
 ## 6. Imagens: recriar, nunca copiar
 
@@ -214,6 +249,17 @@ referenciada e ausente, sem alt ou SVG sem `<title>`/`viewBox` é erro. Rode
 `make build` só quando criou ou moveu pastas; para uma lição nova dentro de tema
 existente, o check basta.
 
+**Revisão anti-cópia**, antes de dar a nota por pronta. Releia a nota inteira
+com o texto da página ao lado (o `get_page_text` do passo 1 ou as suas
+anotações) e, para cada parágrafo, pergunte: isto é a frase da página traduzida?
+Os títulos são os da página? A ordem é a da página? Se a resposta for sim em
+qualquer trecho fora de aspas, reescreva aquele trecho a partir da ideia, não do
+texto. Quando o texto da página estiver disponível como string, procure também
+sequências de oito ou mais palavras iguais entre a página e a nota (traduzindo
+de volta termos que ficaram em inglês): cada ocorrência fora de aspas é um
+trecho a reescrever. A nota só está pronta quando essa revisão termina sem
+nenhum ajuste pendente.
+
 ## 10. Responder
 
 Poucas linhas: o que foi anotado e onde (caminho em `content/notas/` e a URL
@@ -228,7 +274,9 @@ complete-as quando a notificação chegar.
 
 - Não publicar, não commitar, não rodar `make publicar`.
 - Não tocar em notas de outros temas além dos ajustes de índice descritos.
-- Não transcrever o curso: a nota é síntese de estudo, não cópia do material.
+- Não transcrever nem traduzir o curso: a nota é síntese de estudo com
+  estrutura e palavras próprias, não cópia do material. Citação literal só
+  curta, entre aspas e atribuída. Nada que possa ser lido como plágio.
 - Não inventar TL;DR: só o agente, que leu a página, escreve um.
 - Não baixar nem linkar imagem de terceiros: toda imagem na nota é recriada.
 - Não decidir pelo dono o que é produto do site (ligar seção, mudar textos fora

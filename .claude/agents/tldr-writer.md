@@ -22,7 +22,10 @@ do formato e do tom. Siga-o à letra.
    `documentacao` ou `outro`.
 3. Escreva a entrada em português do Brasil, com suas palavras. Termos técnicos
    consagrados ficam em inglês; título da obra, no original. Nada que não esteja
-   na fonte.
+   na fonte, e nada da fonte do jeito que está: o TL;DR é síntese, não tradução
+   de trechos. Não reproduza frases da página fora de aspas; citação literal só
+   quando a formulação importa, curta (até 15 palavras) e atribuída. O resumo vai
+   ao ar no site do dono e não pode ser lido como plágio.
 
 ## Formato de saída
 
