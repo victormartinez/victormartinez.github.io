@@ -1,6 +1,6 @@
 ---
 name: study-notes
-description: Transforma a aba do Google Chrome que o usuário está estudando (lição de curso, módulo, curso inteiro ou artigo) em notas de estudo do site, em content/notas/, decidindo se o conteúdo entra num tema existente ou abre um novo e se vira uma nota ou um tema com sub-notas. Recolhe os links da página numa seção ou nota de referências com TL;DR de cada um, escrito em segundo plano pelo agente tldr-writer. Funciona de forma incremental, a cada avanço no curso. Use quando o usuário pedir para anotar, documentar ou registrar o que está estudando, "anota essa aba", "próxima lição", "documenta esse curso".
+description: Transforma a aba do Google Chrome que o usuário está estudando (lição de curso, módulo, curso inteiro ou artigo) em notas de estudo do site, em content/notas/, decidindo se o conteúdo entra num tema existente ou abre um novo e se vira uma nota ou um tema com sub-notas. Recolhe os links da página numa seção ou nota de referências com TL;DR de cada um, escrito em segundo plano pelo agente tldr-writer, e recria como SVG próprio cada imagem com conteúdo (diagrama, gráfico, esquema), sem copiar a original. Funciona de forma incremental, a cada avanço no curso. Use quando o usuário pedir para anotar, documentar ou registrar o que está estudando, "anota essa aba", "próxima lição", "documenta esse curso".
 argument-hint: "[tema/sub-tema sugerido]"
 ---
 
@@ -13,8 +13,10 @@ que vale como preferência do dono na decisão de organização).
 
 Leia antes, se ainda não estiverem no contexto: `content/notas/README.md`
 (formato), `content/notas/ai-evals/ciclo-de-vida-de-evals/index.md` (modelo de
-estilo e profundidade de uma nota) e `content/notas/ai-evals/materiais/index.md`
-(modelo de referências com TL;DR).
+estilo e profundidade de uma nota), `content/notas/ai-evals/materiais/index.md`
+(modelo de referências com TL;DR) e
+`content/notas/desenvolvimento-agentico/workflows-com-claude-code/cenario-1-triagem.svg`
+(modelo de imagem recriada).
 
 ## 1. Ler a aba
 
@@ -36,7 +38,12 @@ Anote, porque os passos seguintes dependem disso:
   Conteúdo é o corpo da lição ou do artigo. Fica de fora o que é da plataforma:
   menu, "próxima lição", login, compartilhar, rodapé, e links para outras
   lições do mesmo curso (elas são o curso, não referência). A URL do próprio
-  curso ou da página inicial dele conta como fonte.
+  curso ou da página inicial dele conta como fonte;
+- **todas as imagens com conteúdo**: diagrama, gráfico, esquema, tabela em
+  imagem, captura de tela com informação. Para cada uma, anote o que ela
+  mostra, todos os rótulos e números legíveis, a legenda e o parágrafo em que
+  aparece. Se o texto estiver pequeno, dê zoom ou abra a imagem na própria aba
+  para ler. Foto, ilustração decorativa, logotipo e avatar ficam de fora.
 
 Se a aba não for conteúdo de estudo (tela de login, lista de cursos, vídeo sem
 transcrição, página vazia), diga isso e pare.
@@ -86,7 +93,7 @@ AI-native"`) e `ordem` em passos de 10, na ordem do curso. Número no título e
 Se a lição já tem nota, **atualize** essa nota. Se a aba cobre lições já
 anotadas e lições novas, anote só as novas. Link que já tem entrada em
 `materiais` ou na seção de referências não entra de novo; se a entrada antiga
-estiver "Ainda sem TL;DR.", inclua a URL no lote do passo 6 para completar.
+estiver "Ainda sem TL;DR.", inclua a URL no lote do passo 7 para completar.
 Chamar a skill duas vezes na mesma aba não pode criar uma segunda nota nem uma
 segunda entrada.
 
@@ -120,11 +127,48 @@ Estilo da nota, igual ao modelo de evals:
   Husain em Your AI Product Needs Evals") e deixe o link para a seção ou nota de
   referências. Exceção: link para outra nota do site, por caminho relativo
   (`[O Flywheel de IA](../o-flywheel-de-ia/)`), fica no corpo;
-- imagem só quando o diagrama for essencial e não couber em tabela: salve na
-  pasta da nota com nome slugificado, referencie por caminho relativo com `alt`
-  descritivo.
+- imagem da página entra na nota como **versão recriada** (passo 6), no ponto
+  do texto em que a original aparece.
 
-## 6. Referências com TL;DR, em segundo plano
+## 6. Imagens: recriar, nunca copiar
+
+Toda imagem com conteúdo anotada no passo 1 ganha uma **versão própria**, feita
+por você, salva na pasta da nota. A original nunca é baixada nem referenciada
+por URL: é material de terceiros e tem outro visual. O que se preserva é a
+informação (estrutura, rótulos, números, relações), não o desenho.
+
+Como fazer, no padrão das imagens que já existem em `content/notas/`:
+
+- **Formato SVG escrito à mão**, um arquivo por imagem, nome slugificado e
+  descritivo (`ciclo-de-vida-de-evals.svg`, `pass-k-vs-pass-elevado-k.svg`).
+  Siga o modelo de `cenario-1-triagem.svg`: `viewBox` com cerca de 760 de
+  largura e altura proporcional ao conteúdo; `role="img"` e `<title>` com
+  `aria-labelledby`; bloco `<style>` com as variáveis `--ink`, `--muted`,
+  `--line`, `--accent`, `--fill` e a redefinição delas em
+  `@media (prefers-color-scheme: dark)`; texto em `ui-sans-serif` entre 11 e
+  13 px; setas por `<marker>`; um só acento de cor, para o que importa.
+- **Fidelidade à informação.** Diagrama e esquema reproduzem todas as caixas,
+  setas e rótulos, traduzidos para pt-BR (termo consagrado fica em inglês).
+  Gráfico reproduz os dados lidos da imagem, com eixos e legenda; se um valor
+  não for legível, diga na nota que é aproximado. Tabela em imagem vira tabela
+  Markdown, não SVG. Captura de tela vira esquema do que ela mostra, sem o
+  cromo da interface.
+- **Alt longo e descritivo**, como os das notas existentes: o que a imagem
+  mostra, com os rótulos e os números, em frases, de modo que quem não vê a
+  imagem leia a mesma informação. Nada de "diagrama do curso".
+- **Posição**: `![alt](./nome.svg)` no ponto do texto em que a original
+  aparece, com uma frase antes que a apresente, como em
+  `workflows-com-claude-code/index.md`.
+- O que não reduz a esquema (ilustração conceitual, fotografia) não ganha
+  arquivo: a informação dela, se houver, vai para o texto. Se a imagem for
+  central e você não conseguir recriá-la bem, deixe um `[CONFIRMAR: imagem …]`
+  no lugar com a descrição, para o dono decidir.
+
+Verifique cada SVG antes de seguir: `xmllint --noout <arquivo>` precisa passar,
+e o `--check` do passo 9 confere que todo `![…](…)` aponta para um arquivo que
+existe, tem alt e, se for SVG, tem `<title>` e `viewBox`.
+
+## 7. Referências com TL;DR, em segundo plano
 
 Assim que a lista de links novos estiver fechada, **antes** de escrever o corpo
 da nota, dispare o agente `tldr-writer` (Agent tool, `subagent_type:
@@ -149,14 +193,14 @@ Nunca escreva um TL;DR de cabeça: ou vem do agente, que leu a página, ou fica 
 marca de pendente. Links que já existiam com "Ainda sem TL;DR." entram no mesmo
 lote.
 
-## 7. Atualizar o tema
+## 8. Atualizar o tema
 
 No `index.md` do tema: uma linha de roteiro por sub-nota (por onde começar, o
 que cada uma cobre), a `atualizado` de hoje e, se for curso em andamento, uma
 linha de progresso ("Lições 1 a 4 de 12 anotadas"). Garanta que a sub-nota
 `materiais` existe e tem a fonte do curso em "Cursos e livros".
 
-## 8. Verificar
+## 9. Verificar
 
 ```bash
 ./scripts/com-node.sh node .claude/skills/study-notes/scripts/arvore.mjs --check <slug-criado> <slug-do-tema> <slug-do-tema>/materiais
@@ -165,15 +209,17 @@ linha de progresso ("Lições 1 a 4 de 12 anotadas"). Garanta que a sub-nota
 Erros (sem título, órfã, `ordem` repetida) precisam ser corrigidos. Avisos nas
 notas passadas (sem descrição, sem seção `##`, corpo vazio) também, porque são
 as notas que você acabou de escrever. TL;DR pendente aparece na saída e é
-esperado só para link inacessível ou se o agente ainda não respondeu. Rode
+esperado só para link inacessível ou se o agente ainda não respondeu. Imagem
+referenciada e ausente, sem alt ou SVG sem `<title>`/`viewBox` é erro. Rode
 `make build` só quando criou ou moveu pastas; para uma lição nova dentro de tema
 existente, o check basta.
 
-## 9. Responder
+## 10. Responder
 
 Poucas linhas: o que foi anotado e onde (caminho em `content/notas/` e a URL
 futura em `/notas-de-estudo/...`), a decisão de organização, quantas
-referências entraram e quantas ficaram sem TL;DR (e por quê), o que ficou de fora
+referências entraram e quantas ficaram sem TL;DR (e por quê), quantas imagens
+foram recriadas e quais ficaram só descritas no texto, o que ficou de fora
 e o lembrete de que publicar é `make publicar MSG="..."`. Se o agente ainda não
 respondeu quando for responder, diga que as entradas estão provisórias e
 complete-as quando a notificação chegar.
@@ -184,5 +230,6 @@ complete-as quando a notificação chegar.
 - Não tocar em notas de outros temas além dos ajustes de índice descritos.
 - Não transcrever o curso: a nota é síntese de estudo, não cópia do material.
 - Não inventar TL;DR: só o agente, que leu a página, escreve um.
+- Não baixar nem linkar imagem de terceiros: toda imagem na nota é recriada.
 - Não decidir pelo dono o que é produto do site (ligar seção, mudar textos fora
   de `content/notas/`).

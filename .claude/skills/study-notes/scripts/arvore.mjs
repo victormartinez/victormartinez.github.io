@@ -9,8 +9,9 @@
  *                         anotada.
  *   arvore.mjs --check [slug ...]
  *                         valida a árvore inteira contra o que tira nota do ar
- *                         (sem title, órfã, `ordem` repetida entre irmãs) e sai
- *                         com 1 se achar. Para os slugs passados — as notas que a
+ *                         (sem title, órfã, `ordem` repetida entre irmãs,
+ *                         imagem referenciada que não existe, sem alt ou SVG sem
+ *                         <title>/viewBox) e sai com 1 se achar. Para os slugs passados — as notas que a
  *                         skill acabou de escrever — avisa também o que só piora
  *                         a página: sem description, corpo sem seção "## ".
  *
@@ -49,6 +50,12 @@ async function varrer(pasta, segmentos) {
         urls: [...new Set(corpo.match(/https?:\/\/[^\s)\]>"']+/g) ?? [])],
         // A marca que a nota de materiais usa para link ainda sem resumo.
         pendentes: (corpo.match(/Ainda sem TL;DR/g) ?? []).length,
+        imagens: [...corpo.matchAll(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g)].map(
+          m => ({
+            alt: m[1].trim(),
+            caminho: m[2],
+          }),
+        ),
         secoes: (corpo.match(/^## .+$/gm) ?? []).length,
         tamanho: corpo.trim().length,
       })
@@ -87,6 +94,7 @@ if (!checar) {
       `${n.secoes} seção(ões)`,
       `${n.tamanho} caracteres`,
       n.pendentes ? `${n.pendentes} sem TL;DR` : null,
+      n.imagens.length ? `${n.imagens.length} imagem(ns)` : null,
     ]
       .filter(Boolean)
       .join(" · ")
@@ -115,6 +123,29 @@ for (const n of notas) {
     continue
   }
   if (!n.campos.title) problemas.push(`${onde}: sem title`)
+  for (const img of n.imagens) {
+    if (/^([a-z]+:|\/)/i.test(img.caminho)) {
+      problemas.push(
+        `${onde}: imagem externa ou absoluta "${img.caminho}" — imagem de nota é arquivo na pasta dela`,
+      )
+      continue
+    }
+    const arquivo = join(n.pasta, decodeURIComponent(img.caminho))
+    let svg = null
+    try {
+      svg = /\.svg$/i.test(arquivo) ? await readFile(arquivo, "utf8") : ""
+    } catch {
+      problemas.push(
+        `${onde}: imagem "${img.caminho}" não existe na pasta da nota`,
+      )
+      continue
+    }
+    if (!img.alt) problemas.push(`${onde}: imagem "${img.caminho}" sem alt`)
+    if (svg && !/<title[\s>]/.test(svg))
+      problemas.push(`${onde}: "${img.caminho}" sem <title>`)
+    if (svg && !/viewBox=/.test(svg))
+      problemas.push(`${onde}: "${img.caminho}" sem viewBox`)
+  }
   if (escolhidos.has(n.slug)) {
     if (!n.campos.description) avisos.push(`${onde}: sem description`)
     if (!n.secoes && n.tamanho) {

@@ -16,7 +16,8 @@ outros agentes). O que está abaixo é só o que é específico do Claude Code.
   hierarquia e ordem, de forma incremental a cada avanço no curso. Usa a
   extensão Claude in Chrome. Os links da página vão para uma seção ou nota de
   referências, cada um com TL;DR escrito em segundo plano pelo agente
-  `tldr-writer` (`.claude/agents/tldr-writer.md`). Definida em
+  `tldr-writer` (`.claude/agents/tldr-writer.md`); imagens com conteúdo são
+  recriadas como SVG próprio, nunca copiadas. Definida em
   `.claude/skills/study-notes/SKILL.md`; o script `scripts/arvore.mjs` dela
   lista e valida a árvore de notas.
 - Nomes de skills são em inglês; o conteúdo delas segue em pt-BR como o resto.
