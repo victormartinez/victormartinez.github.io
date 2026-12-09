@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t2">
+  <title id="t2">A escada de avaliadores: checagens por código embaixo, juiz LLM em cima, e a regra de só subir quando o degrau de baixo se esgotou</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700}
+    .hA{font-size:12.5px;font-weight:700;fill:var(--accent)}
+    .cap{font-size:11px;fill:var(--muted)}
+    .capl{font-size:11.5px;fill:var(--muted)}
+    .step{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .stepA{fill:none;stroke:var(--accent);stroke-width:2}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+  </defs>
+
+  <text class="capl" x="24" y="22">comece embaixo; cada degrau só existe porque o de baixo não alcança</text>
+
+  <rect class="step" x="24" y="204" width="712" height="80" rx="6"/>
+  <text class="h" x="40" y="226">1. Regras simples em código</text>
+  <text class="cap" x="40" y="246">"tem de incluir X", "não pode violar Y": regex, função Python, checagem de schema, limite de latência</text>
+  <text class="cap" x="40" y="264">milissegundos, custo zero, mesmo resultado sempre; roda na requisição e permite retry; fácil saber por que falhou</text>
+
+  <rect class="step" x="24" y="130" width="540" height="58" rx="6"/>
+  <text class="h" x="40" y="152">2. Checagens compostas, ainda determinísticas</text>
+  <text class="cap" x="40" y="172">várias regras sobre a mesma saída, comparação com o dataset de referência, contagens e formatos</text>
+
+  <rect class="stepA" x="24" y="56" width="460" height="58" rx="6"/>
+  <text class="hA" x="40" y="78">3. Juiz LLM, só para o que é subjetivo</text>
+  <text class="cap" x="40" y="98">utilidade para um tipo de usuário, consistência lógica, tom da marca, correção com nuance</text>
+
+  <path class="ln" d="M640 200 L 640 159 L 572 159"/>
+  <text class="cap" x="648" y="176">subir quando a regra</text>
+  <text class="cap" x="648" y="190">simples não basta</text>
+  <path class="ln" d="M560 126 L 560 85 L 492 85"/>
+  <text class="cap" x="568" y="102">subir quando a resposta</text>
+  <text class="cap" x="568" y="116">depende de julgamento</text>
+
+  <text class="capl" x="24" y="308">custo e variabilidade crescem a cada degrau; todo juiz LLM se apoia numa base de checagens determinísticas</text>
+</svg>

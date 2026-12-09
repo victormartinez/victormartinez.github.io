@@ -1,5 +1,5 @@
 ---
-title: "8. Materiais para aprofundar"
+title: "15. Materiais para aprofundar"
 description: "Links de cursos, livros, artigos e benchmarks sobre avaliação de IA para ler e estudar."
 maturidade: em-aberto   # em-aberto | revisada
 atualizado: 2026-11-30

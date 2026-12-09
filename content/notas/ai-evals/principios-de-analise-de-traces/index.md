@@ -15,9 +15,7 @@ A tese por trás do método é simples: qualquer avaliação automática herda a
 
 ![Linha do tempo com quatro marcos, agrupados sob o rótulo de trabalho manual: traces reais (entradas e saídas reais de produção), revisão manual (o que aconteceu, não o que se esperava), nomear falhas (modos de falha recorrentes, rotulados) e exemplos de referência (saídas-ouro e casos de borda). A linha desemboca numa caixa destacada, avaliação automatizada, com evals offline, juízes LLM e monitoramento online. Legenda: a automação só reflete a experiência real porque herda o que a leitura manual encontrou.](./analise-de-traces-e-a-base.svg)
 
-O módulo compara o trabalho com pesquisa de UX, e a analogia ajuda a calibrar a postura: o pesquisador não entra na sessão para dar nota ao usuário, entra para entender. Aqui o objeto são os traces, e a disciplina é a mesma.
-
-> Dica: o atalho mais comum é montar o dashboard antes de ler os traces. Ele parece rigor e economiza tempo na primeira semana, mas cobra depois, quando as reclamações sobem enquanto os números seguem bonitos. Se a sua primeira métrica nasceu antes de você ter lido umas dezenas de traces, ela mede o que você imaginou.
+> Dica: o atalho mais comum é montar o dashboard antes de ler os traces. Ele parece rigor e economiza tempo na primeira semana, mas cobra depois, quando as reclamações sobem enquanto os números seguem bonitos. Se a sua primeira métrica nasceu antes de você ter lido umas dezenas de traces, ela mede o que você imaginou não o que acontece na prática.
 
 ## Vocabulário: trace, span e turno
 
@@ -25,7 +23,7 @@ Um **trace** é tudo o que aconteceu em uma requisição à IA, do primeiro byte
 
 ![Um trace desenhado como linha do tempo de uma requisição, do zero aos 850 milissegundos. Três barras em sequência: a entrada (span UserQueryInput, com a pergunta sobre política de devolução), o passo intermediário (span VectorStoreRetrieval, top_k 2, dois documentos com scores 0,92 e 0,88) e a saída final (span LLMGeneration, 142 mais 18 tokens, 160 no total). No alto, o trace_id, o user_id e o ambiente de produção. Embaixo, uma faixa de metadados: timestamps, contagem de tokens, versão do modelo e latência acompanham o trace inteiro e cada span.](./o-que-e-um-trace.svg)
 
-Cada etapa interna (a pergunta chegou, a busca rodou, o modelo gerou) é um **span** dentro do trace. E uma conversa com várias trocas tem vários **turnos**, um por entrada nova do usuário. A escolha de granularidade que o módulo recomenda tem dois lados:
+Cada etapa interna (a pergunta chegou, a busca rodou, o modelo gerou) é um **span** dentro do trace. E uma conversa com várias trocas tem vários **turnos**, um por entrada nova do usuário. A escolha de granularidade tem dois lados:
 
 - **Uma sessão, um trace.** As idas e vindas de uma mesma conversa ficam juntas, porque é a sequência inteira que se avalia, não a última resposta.
 - **Um agente, um trace.** Quando o produto encadeia agentes diferentes, cada tarefa feita por um agente distinto vira o próprio trace, mesmo que para o usuário tudo pareça um fluxo só.
@@ -36,7 +34,7 @@ O exemplo é um editor de apresentações com IA, no estilo do Gamma. A pessoa s
 
 A separação importa porque a reescrita de um slide é um agente colaborativo, de muitos turnos, enquanto a geração é um disparo só. Misturar os dois num trace esconde qual deles está falhando.
 
-O segundo exemplo é o JSON (simplificado) de um agente de suporte com RAG, respondendo a uma pergunta sobre política de devolução. Vale guardar como referência do que um trace carrega: a pergunta, o span de busca com os documentos recuperados e os scores, e o span de geração com tokens e latência.
+O segundo exemplo é o JSON (simplificado) de um agente de suporte com RAG, respondendo a uma pergunta sobre política de devolução. Vale guardar como referência o que um trace carrega: a pergunta, o span de busca com os documentos recuperados e os scores, e o span de geração com tokens e latência.
 
 ```json
 {

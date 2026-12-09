@@ -11,21 +11,16 @@ ordem: 30
 
 Um PRD clássico é, no fundo, um backlog organizado: user stories que dizem à engenharia o que construir e em que ordem. Isso funciona quando o sistema é determinístico, porque "construído" e "funcionando" são a mesma coisa. Com IA, não são. Um agente que redige e-mails produz infinitas versões do mesmo rascunho, e a pergunta que o PRD tradicional não responde é qual delas é boa.
 
-A proposta do módulo é trocar o objeto do documento: em vez de descrever um sistema a ser construído, o **PRD AI-native descreve a barra de qualidade que o sistema precisa atingir e o mecanismo para saber se atingiu**. Critérios de qualidade, saídas-ouro e rubrica entram antes da primeira linha de código.
+Agora a proposta é trocar o objeto do documento: em vez de descrever um sistema a ser construído, o **PRD AI-native descreve a barra de qualidade que o sistema precisa atingir e o mecanismo para saber se atingiu**. Antes mesmo da primeira linha de código é preciso definir critérios de qualidade, _golden outputs_ e rubrica.
 
 ## Por que a lista de funcionalidades perdeu importância
 
-O argumento que sustenta a troca é empírico. Agentes construídos sobre modelos de fronteira já nascem com muita capacidade e pouca confiabilidade. O curso usa o Claude Code como exemplo: as ferramentas de programação existem desde o lançamento, em fevereiro de 2025, e das sete releases grandes desde então, cinco melhoraram o desempenho da capacidade original, e só duas trouxeram algo novo:
+O argumento que sustenta a troca é empírico. Agentes construídos sobre modelos de fronteira já nascem com muita capacidade e pouca confiabilidade. Por exemplo, as ferramentas de programação do Claude Code existem desde o lançamento, em fevereiro de 2025, e das sete releases grandes desde então, cinco melhoraram o desempenho da capacidade original, e só duas trouxeram algo novo. Se a maior parte do trabalho depois do lançamento é tornar o produto melhor no que ele já faz, o documento que orienta esse trabalho precisa falar de qualidade e de notas de desempenho, não de uma fila de features.
 
-| Tipo       | Releases                                                                                                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Novidade   | Conectores de ferramentas via MCP; agentes em segundo plano                                                                                                                                       |
-| Desempenho | Templates de tarefa (SKILL.md); Agent Skills para Office e PDF; dicas de prompt e suporte a regras; busca de ferramentas com carregamento sob demanda de contexto; modelo novo com 1M de contexto |
+Essa mudança de paradigma traz duas consequências:
 
-Se a maior parte do trabalho depois do lançamento é tornar o produto melhor no que ele já faz, o documento que orienta esse trabalho precisa falar de qualidade e de notas de desempenho, não de uma fila de features. Duas consequências:
-
-- o PRD de IA se concentra em **definições de qualidade e metas de desempenho**;
-- ele **não é o primeiro passo**. Só vale escrevê-lo depois dos vibe checks e dos testes de prompt que mostram o que é possível, como descreve [o ciclo de vida de evals](../ciclo-de-vida-de-evals/).
+- o PRD de IA passa a se concentrar em **definições de qualidade e metas de desempenho**;
+- ele **passa a não ser o primeiro passo**. Só vale escrevê-lo depois dos vibe checks e dos testes de prompt que mostram o que é possível, como descreve a nota _o ciclo de vida de evals_.
 
 ## O que muda, seção a seção
 
@@ -42,7 +37,7 @@ Vale ter a correspondência à mão, porque ela mostra que quase nada se perde: 
 
 Três dessas peças carregam o peso do documento.
 
-### Saídas-ouro: a qualidade mostrada, não descrita
+### Golden outputs: a qualidade mostrada, não descrita
 
 Em vez de explicar o que é uma boa resposta, o PRD mostra. Para cada funcionalidade, exemplos concretos de saídas fortes, que fixam o padrão, e de saídas fracas, que marcam os limites e os modos de falha. Os exemplos que mais ensinam são os difíceis: entrada incompleta, instruções que se contradizem, contexto ambíguo. São esses casos que obrigam o time a decidir o que quer.
 
@@ -52,13 +47,13 @@ A rubrica converte o gosto do time em um padrão que todos leem igual. Nesta fas
 
 ### Estratégia de dataset: as incógnitas viram coleta
 
-Os exemplos iniciais nunca cobrem o que os usuários reais vão fazer. Por isso o PRD traz um plano para capturar e rotular as variações que forem aparecendo, com o objetivo de descobrir quem são os usuários, em que eles diferem e onde o sistema tropeça. É a seção que substitui as "perguntas em aberto": cada dúvida vira um dado a coletar. O método para desenhar essa coleta é o User Input Grid, em [Princípios de análise de traces](../principios-de-analise-de-traces/).
+Os exemplos iniciais nunca cobrem o que os usuários reais vão fazer. Por isso o PRD traz um plano para capturar e rotular as variações que forem aparecendo, com o objetivo de descobrir quem são os usuários, em que eles diferem e onde o sistema tropeça. É a seção que substitui as "perguntas em aberto": cada dúvida vira um dado a coletar. O método para desenhar essa coleta é o User Input Grid, vide a nota Princípios de análise de traces.
 
-> Dica: um PRD de IA sem exemplos de saídas-ouro é um PRD tradicional com outro título. O teste é abrir o documento e procurar o par entrada-saída mais difícil que ele traz. Se não há nenhum, o protótipo e o vibe check foram pulados, e é por aí que se corrige.
+> Dica: um PRD de IA sem exemplos de golden-outputs é um PRD tradicional com outro título. O teste é abrir o documento e procurar o par entrada-saída mais difícil que ele traz. Se não há nenhum, o protótipo e o vibe check foram pulados, e é por aí que se corrige.
 
 ## O PRD do agente de triagem, por dentro
 
-O módulo entrega um PRD completo, mas curto, para o agente de triagem de tickets de suporte que acompanha o curso. Ele foi escrito depois da prototipagem, vem com um dataset-ouro de 50 linhas e, já no cabeçalho, denuncia a diferença: além do responsável, traz o status (prototipagem) e o modelo padrão em uso.
+Agora veja um curto PRD de exemplo para um agente de triagem de tickets de suporte. Ele foi escrito depois da prototipagem, vem com um dataset-ouro de 50 linhas e, já no cabeçalho, denuncia a diferença: além do responsável, traz o status (prototipagem) e o modelo padrão em uso.
 
 ![Diagrama "Anatomia de um PRD AI-native". À esquerda, o documento do PRD de triagem de tickets de suporte, de cima para baixo: cabeçalho com responsável, status "prototipagem" e modelo padrão; seção 1, problema e valor de negócio, em um parágrafo curto; seção 2, lógica de prompt e dataset, com o resumo da instrução de sistema e o dataset-ouro de 50 tickets em anexo; seção 3, especificação de ferramentas, em tabela com ferramenta, ação, entrada e para quê; seção 4, critérios de avaliação, em tabela com métrica, alvo e por que importa (categorização acima de 92%, sentimento acima de 85%, latência abaixo de 2 segundos, alucinação 0%); seção 5, tratamento de casos de borda, em lista; seção 6, protótipo e primeiros achados, em lista de achado e ação; seção 7, restrições técnicas, em lista com privacidade e custo. À direita, ao lado de cada seção, uma anotação com o formato dela e o que entra.](./anatomia-prd-ai-native.png)
 
@@ -138,10 +133,4 @@ Em produção, a taxa de "não sei" vira um indicador com três faixas:
 
 A soma dessas mudanças desloca o tempo de quem lidera produto para o espaço da solução. Entender o problema continua sendo responsabilidade do PM, mas a parte pesada passa a ser definir e medir qualidade: testar variações de prompt, revisar traces pessoalmente em busca de padrões, escrever e iterar rubricas, rotular datasets para calibrar juízes automatizados. É trabalho voltado à solução, e é por ele que se constrói intuição sobre os modos de falha do agente.
 
-O curso é direto sobre o custo de delegar isso inteiro para engenharia de ML: o time descobre que o "product taste" faz falta, e o desenvolvimento desacelera. Engenharia implementa a rubrica; definir o que é "ótimo" para quem usa é tarefa de produto.
-
-## Em três ideias
-
-- **O PRD define a barra, não a lista.** Critérios de qualidade, saídas-ouro e rubrica substituem user stories, porque a v1 já tem as funcionalidades e o que falta é confiabilidade.
-- **Ele vem depois do protótipo.** Sem vibe check não há exemplos difíceis para mostrar, e sem exemplos o documento volta a ser tradicional.
-- **"Não sei" é especificação.** O limiar de recusa, a frase e a alternativa oferecida são decisões de produto, e a taxa de recusa em produção diz se foram bem calibradas.
+Existe um custo ao delegar isso inteiramente para a engenharia: o time descobre que o "product taste" faz falta, e o desenvolvimento desacelera. Engenharia implementa a rubrica; definir o que é "ótimo" para quem usa é tarefa de produto.

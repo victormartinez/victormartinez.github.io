@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t1">
+  <title id="t1">A suíte de evals por código como portão de release: três pré-requisitos alimentam a comparação que libera ou bloqueia uma mudança</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .hA{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .lab{font-size:11.5px;font-weight:600}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capl{font-size:11px;fill:var(--muted)}
+    .tag{font-size:10.5px;fill:var(--muted);text-anchor:middle}
+    .tagA{font-size:10.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .pre{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
+    .gate{fill:none;stroke:var(--accent);stroke-width:2}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .lnA{fill:none;stroke:var(--accent);stroke-width:1.8;marker-end:url(#arA)}
+    .lnD{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3;marker-end:url(#arD)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+    <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker>
+  </defs>
+
+  <text class="capl" x="24" y="22">o que precisa existir antes da primeira iteração</text>
+  <rect class="pre" x="24" y="34" width="236" height="54" rx="6"/>
+  <text class="lab" x="36" y="54">dataset de referência</text>
+  <text class="capl" x="36" y="72">ex.: os 50 tickets rotulados da análise</text>
+
+  <rect class="pre" x="24" y="98" width="236" height="54" rx="6"/>
+  <text class="lab" x="36" y="118">linha de base por eval</text>
+  <text class="capl" x="36" y="136">ex.: categoria 92% e SLA 98% hoje</text>
+
+  <rect class="pre" x="24" y="162" width="236" height="54" rx="6"/>
+  <text class="lab" x="36" y="182">limiares escritos antes</text>
+  <text class="capl" x="36" y="200">ex.: categoria acima de 90% para seguir</text>
+
+  <path class="lnD" d="M260 61 L 276 61 L 276 118 L 296 118"/>
+  <path class="lnD" d="M260 125 L 296 125"/>
+  <path class="lnD" d="M260 189 L 276 189 L 276 132 L 296 132"/>
+
+  <rect class="node" x="300" y="40" width="150" height="48" rx="6"/>
+  <text class="h" x="375" y="60">mudança</text>
+  <text class="cap" x="375" y="77">prompt ou modelo novo</text>
+  <path class="ln" d="M375 88 L 375 100"/>
+
+  <rect class="node" x="300" y="104" width="150" height="48" rx="6"/>
+  <text class="h" x="375" y="124">roda a suíte</text>
+  <text class="cap" x="375" y="141">cada eval em cada linha</text>
+  <path class="ln" d="M450 128 L 474 128"/>
+
+  <rect class="node" x="478" y="104" width="150" height="48" rx="6"/>
+  <text class="h" x="553" y="124">compara</text>
+  <text class="cap" x="553" y="141">com a base e com o limiar</text>
+  <path class="lnA" d="M628 128 L 656 128"/>
+
+  <polygon class="gate" points="700,96 740,128 700,160 660,128"/>
+  <text class="hA" x="700" y="132">portão</text>
+
+  <path class="lnA" d="M700 160 L 700 174"/>
+  <text class="tagA" x="728" y="172">acima</text>
+  <rect class="gate" x="650" y="178" width="100" height="30" rx="6"/>
+  <text class="hA" x="700" y="197">libera</text>
+
+  <path class="ln" d="M700 96 L 700 64 L 644 64"/>
+  <text class="tag" x="690" y="56">abaixo: bloqueia,</text>
+  <text class="tag" x="690" y="80">a razão diz onde olhar</text>
+
+  <rect class="pre" x="24" y="232" width="712" height="40" rx="6"/>
+  <text class="capl" x="36" y="249">taxa de aprovação inesperadamente baixa, perto de 0%? quase sempre é bug no eval:</text>
+  <text class="capl" x="36" y="265">leia cinco razões de falha e conserte a função antes de investigar o agente</text>
+
+  <text class="capl" x="24" y="294">o limiar sobe com o tamanho da mudança: troca de modelo ou de recuperação pede barra mais alta e dataset maior;</text>
+  <text class="capl" x="24" y="310">um ajuste pequeno de prompt aceita margem menor</text>
+  <text class="capl" x="24" y="332">portão de release, não ferramenta de post-mortem</text>
+</svg>

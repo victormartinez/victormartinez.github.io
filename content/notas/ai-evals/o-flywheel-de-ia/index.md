@@ -1,7 +1,7 @@
 ---
 title: "2. O Flywheel de IA"
 description: "Por que o funil de uso não diz se um produto de IA funciona, quem é dono da avaliação de aplicação e como as cinco fases do flywheel se encaixam num ciclo."
-maturidade: em-aberto   # em-aberto | revisada
+maturidade: revisada   # em-aberto | revisada
 atualizado: 2026-11-30
 ordem: 10
 # publicado: false <- descomente para tirar esta nota do ar
@@ -9,13 +9,11 @@ ordem: 10
 
 ## O sintoma
 
-O módulo abre com uma cena que quase todo time que lançou algo com IA reconhece. A demo convenceu, um grupo pequeno de clientes gostou, a funcionalidade foi aberta para todo mundo. Semanas depois, três coisas acontecem ao mesmo tempo: o feedback vira ruído (quem adora e quem desiste convivem nos mesmos números), ninguém consegue afirmar se a IA acerta de forma consistente, e a liderança pergunta como o progresso está sendo medido sem receber uma resposta direta.
-
-O diagnóstico do curso é que o instrumento de medição ficou velho, não o time. O funil de uso, que sempre serviu de ciclo de feedback, mede uma coisa que produtos de IA não têm: um caminho único até o resultado.
+Imagine o cenário em que o time lança um produto com IA, a demo convence, um grupo pequeno de clientes gosta e a funcionalidade é aberta para todo mundo usar. Semanas depois, três coisas acontecem ao mesmo tempo: o feedback vira ruído (quem adora e quem desiste convivem nos mesmos números), ninguém consegue afirmar se a IA acerta de forma consistente, e a liderança pergunta como o progresso está sendo medido sem receber uma resposta direta. O instrumento de medição ficou velho, não o time. O funil de uso, que sempre serviu de ciclo de feedback, mede uma coisa que produtos de IA não têm: um caminho único até o resultado.
 
 ## Por que o funil não enxerga
 
-Em software tradicional, o produto conduz todo mundo pela mesma trilha (visita, cadastro, ativação, conversão) e a taxa de conversão diz quantos chegaram ao fim. Em um produto de IA, cada interação gera um resultado diferente, personalizado, e a mesma entrada pode sair de dois jeitos em dois dias. Chegar ao fim do fluxo deixa de significar que o trabalho foi bem feito.
+Em um software tradicional, o produto conduz todo mundo pela mesma trilha (visita, cadastro, ativação, conversão) e a taxa de conversão diz quantos chegaram ao fim. Em um produto de IA, cada interação gera um resultado diferente, personalizado, e a mesma entrada pode sair de dois jeitos em dois dias. Chegar ao fim do fluxo deixa de significar que o trabalho foi bem feito.
 
 |                          | Software tradicional                | Produto de IA                                                                                                         |
 | ------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +21,7 @@ Em software tradicional, o produto conduz todo mundo pela mesma trilha (visita, 
 | O que o funil mede       | Quantos chegaram ao fim             | Quantos chegaram ao fim                                                                                               |
 | O que o funil não diz    | Pouco: chegar ao fim era o objetivo | Se a resposta estava certa, se a decisão foi razoável, se a política foi respeitada, se a ambiguidade foi bem tratada |
 
-As perguntas que passam a importar são sobre o **trabalho** que a IA entregou no fim do fluxo, não sobre o fluxo: o sistema resolveu a intenção ou só respondeu? Fez os trade-offs certos sob incerteza? Respeitou as restrições deste cliente, neste contexto? Quando errou, errou de um jeito aceitável? Métricas de engajamento não respondem a nenhuma delas. O curso chama essa distância de lacuna de avaliação e a trata como o problema central de produto em IA.
+As perguntas que passam a importar são sobre o **trabalho** que a IA entregou no fim do fluxo, não sobre o fluxo: o sistema resolveu a intenção ou só respondeu? Fez os trade-offs certos sob incerteza? Respeitou as restrições deste cliente, neste contexto? Quando errou, errou de um jeito aceitável? Métricas de engajamento não respondem a nenhuma delas. Essa distância chama-se lacuna de avaliação e é um problema central em produtos de IA.
 
 ## De quem é a avaliação
 
@@ -36,17 +34,17 @@ Há duas camadas de avaliação, e confundi-las é um erro frequente:
 | Dono         | Provedores de modelo e times de pesquisa                                              | Times de produto                                                                   |
 | Ritmo        | Muda devagar                                                                          | Acompanha a iteração do produto                                                    |
 
-O curso inteiro vive na camada de aplicação, e a razão é de estratégia, não de escopo: é nela que um produto de IA se diferencia de outro construído sobre o mesmo modelo, e nenhum benchmark externo sabe o que é qualidade no seu domínio. Isso puxa uma consequência para o papel de quem lidera produto. Além de escolher o problema, essa pessoa passa a definir o que é uma saída "boa", a escrever a rubrica que dá nota a ela e a priorizar o roadmap contra essa nota. São duas competências novas: intuição sobre como agentes se comportam e capacidade de medir a qualidade deles.
+Vamos falar sob a perspectiva da camada de aplicação pois é nela que um produto de IA se diferencia de outro construído sobre o mesmo modelo, e nenhum benchmark externo sabe o que é qualidade no seu domínio. Isso puxa uma consequência para o papel de quem lidera produto: além de escolher o problema, essa pessoa passa a definir o que é uma saída "boa", escrever a rubrica que dá nota a ela e a priorizar o roadmap. São duas competências novas: intuição sobre como agentes se comportam e capacidade de medir a qualidade deles.
 
 > Dica: o sinal de que um time ainda está medindo com o instrumento errado é a reunião de resultados em que todos os números de uso sobem e ninguém consegue dizer se o agente melhorou. Se a pergunta "a IA está fazendo um bom trabalho?" não tem uma métrica própria, a lacuna de avaliação está aberta.
 
 ## O flywheel em cinco fases
 
-A proposta do curso é um sistema que melhora a qualidade de forma contínua, juntando analytics, pesquisa com usuários e avaliação. O formato varia de produto para produto, mas o ciclo tem cinco fases, e cada uma alimenta a seguinte.
+A ideia é um sistema que melhora a qualidade de forma contínua, juntando analytics, pesquisa com usuários e avaliação. O formato varia de produto para produto, mas o ciclo tem cinco fases, e cada uma alimenta a seguinte.
 
 ### 1. Uma métrica norte para a saída do agente
 
-O **Agent Success Rate** é uma métrica composta: junta o feedback explícito (polegar para cima ou para baixo), as ações do usuário que revelam aceitação (baixar, aceitar a sugestão) e uma análise semântica da conversa (prompts repetidos, sinais de frustração). Uma fatia grande das sessões fica sem veredito, e o curso pede para conviver com isso em vez de forçar um número. Quando o resultado é verificável, a métrica simplifica: porcentagem de tickets resolvidos, porcentagem de sugestões de código aceitas sem edição.
+O **Agent Success Rate** é uma métrica composta: junta o feedback explícito (polegar para cima ou para baixo), as ações do usuário que revelam aceitação (baixar, aceitar a sugestão) e uma análise semântica da conversa (prompts repetidos, sinais de frustração). Uma fatia grande das sessões fica sem veredito, e convivemos com isso em vez de forçar um número. Quando o resultado é verificável, a métrica simplifica: porcentagem de tickets resolvidos, porcentagem de sugestões de código aceitas sem edição.
 
 ### 2. Traces como fonte da verdade
 
@@ -75,9 +73,3 @@ Uma forma de guardar as cinco fases é pela pergunta que cada uma responde e pel
 | Datasets de referência | O que é uma resposta boa para cada intenção? | Saídas-ouro e casos de borda por intenção                   |
 | Evals offline          | Esta mudança melhora ou piora?               | Um veredito antes do release                                |
 | Monitoramento online   | O que mudou em produção?                     | Novos casos e sinais que voltam para a métrica              |
-
-## Em três ideias
-
-- **O funil mede chegada, não trabalho.** Em IA, o que importa é a qualidade do que foi entregue no fim do fluxo, e isso pede um sistema próprio de avaliação.
-- **Avaliação de aplicação é de produto.** Benchmarks de modelo são dos provedores; o que é "bom" no seu domínio só o time de produto define.
-- **Liderar da trincheira.** Revisar traces e escrever rubricas é trabalho de quem lidera o produto, não algo a delegar inteiro para engenharia de ML.

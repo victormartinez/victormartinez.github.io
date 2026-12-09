@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" width="760" height="452" role="img" aria-labelledby="t2">
+  <title id="t2">Como ler o resultado de um juiz LLM: razões primeiro, depois distribuição, correlação e baseline, antes de julgar o agente</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .hA{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .q{font-size:12px;font-weight:600;text-anchor:middle}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capl{font-size:11.5px;fill:var(--muted)}
+    .tag{font-size:10.5px;fill:var(--muted)}
+    .tagA{font-size:10.5px;font-weight:700;fill:var(--accent)}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .gate{fill:none;stroke:var(--accent);stroke-width:2}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .lnA{fill:none;stroke:var(--accent);stroke-width:1.8;marker-end:url(#arA)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+  </defs>
+
+  <rect class="node" x="24" y="36" width="270" height="44" rx="6"/>
+  <text class="h" x="159" y="54">a taxa de aprovação caiu</text>
+  <text class="cap" x="159" y="71">ex.: juiz de empatia, de 88% para 62%</text>
+  <path class="ln" d="M159 80 L 159 92"/>
+
+  <rect class="gate" x="24" y="94" width="270" height="44" rx="6"/>
+  <text class="hA" x="159" y="112">1. leia dez razões de falha</text>
+  <text class="cap" x="159" y="129">antes de qualquer conclusão</text>
+  <path class="ln" d="M159 138 L 159 148"/>
+
+  <polygon class="node" points="159,150 294,174 159,198 24,174"/>
+  <text class="q" x="159" y="178">o problema é do juiz?</text>
+
+  <path class="lnA" d="M294 174 L 326 174"/>
+  <text class="tagA" x="300" y="168">sim</text>
+  <rect class="gate" x="330" y="151" width="406" height="46" rx="6"/>
+  <text class="hA" x="533" y="170">conserte o prompt do juiz, não o agente</text>
+  <text class="cap" x="533" y="187">ex.: "não é interação de suporte" em 40% das linhas: escopo errado</text>
+
+  <path class="ln" d="M159 198 L 159 210"/>
+  <text class="tag" x="166" y="209">não</text>
+
+  <rect class="node" x="24" y="212" width="270" height="44" rx="6"/>
+  <text class="h" x="159" y="230">2. onde as falhas se concentram?</text>
+  <text class="cap" x="159" y="247">distribuição, não só a taxa</text>
+  <text class="capl" x="330" y="229">80% abrem com o status da conta: é uma cláusula do prompt do agente</text>
+  <text class="capl" x="330" y="246">90% vêm de Feature Request: falta próximo passo só nas escalações</text>
+  <path class="ln" d="M159 256 L 159 266"/>
+
+  <rect class="node" x="24" y="268" width="270" height="44" rx="6"/>
+  <text class="h" x="159" y="286">3. os juízes falham juntos?</text>
+  <text class="cap" x="159" y="303">correlação entre juízes</text>
+  <text class="capl" x="330" y="285">empatia e acionabilidade na mesma linha: uma causa só,</text>
+  <text class="capl" x="330" y="302">resposta curta demais, e um conserto só</text>
+  <path class="ln" d="M159 312 L 159 322"/>
+
+  <rect class="node" x="24" y="324" width="270" height="44" rx="6"/>
+  <text class="h" x="159" y="342">4. compare com a baseline</text>
+  <text class="cap" x="159" y="359">a de produção, fixada antes de iterar</text>
+  <text class="capl" x="330" y="341">72% parece ruim; se produção fazia 68%, é melhora</text>
+  <text class="capl" x="330" y="358">toda rodada se compara com a mesma baseline</text>
+  <path class="lnA" d="M159 368 L 159 380"/>
+
+  <rect class="gate" x="24" y="382" width="270" height="34" rx="6"/>
+  <text class="hA" x="159" y="404">conserto dirigido, não revisão geral</text>
+
+  <text class="capl" x="24" y="440">a taxa é sinal, não veredito; o juiz roda depois que os evals por código passam (50 linhas × 3 juízes = 150 chamadas por rodada)</text>
+</svg>

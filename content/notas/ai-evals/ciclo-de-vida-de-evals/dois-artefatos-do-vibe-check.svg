@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1">
+  <title id="t1">O vibe check recebe entradas variadas e devolve dois artefatos: a lista de padrões de falha e a tabela de saídas-ouro</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .hA{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capl{font-size:11.5px;fill:var(--muted)}
+    .mark{font-size:13px;font-weight:700;text-anchor:middle}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .nodeA{fill:none;stroke:var(--accent);stroke-width:2}
+    .plain{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
+    .row{stroke:var(--line);stroke-width:1}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .lnA{fill:none;stroke:var(--accent);stroke-width:1.8;marker-end:url(#arA)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+  </defs>
+
+  <rect class="node" x="24" y="30" width="56" height="14" rx="3"/>
+  <rect class="node" x="24" y="50" width="56" height="14" rx="3"/>
+  <rect class="node" x="24" y="70" width="56" height="14" rx="3"/>
+  <rect class="node" x="24" y="90" width="56" height="14" rx="3"/>
+  <text class="cap" x="52" y="124">10 a 30 entradas</text>
+  <text class="cap" x="52" y="138">variadas</text>
+
+  <path class="ln" d="M84 67 L 118 67"/>
+  <rect class="node" x="122" y="40" width="120" height="54" rx="6"/>
+  <text class="h" x="182" y="63">protótipo</text>
+  <text class="cap" x="182" y="81">prompt simples</text>
+
+  <path class="ln" d="M246 67 L 280 67"/>
+  <rect class="node" x="284" y="28" width="196" height="110" rx="6"/>
+  <text class="h" x="382" y="50">leitura manual</text>
+  <text class="mark" x="318" y="78">✓</text><text class="cap" x="318" y="94">entregaria</text>
+  <text class="mark" x="382" y="78">~</text><text class="cap" x="382" y="94">ajuste</text>
+  <text class="mark" x="446" y="78">✗</text><text class="cap" x="446" y="94">inaceitável</text>
+  <text class="cap" x="382" y="124">e o porquê de cada marca</text>
+
+  <path class="lnA" d="M480 55 L 508 55"/>
+  <rect class="nodeA" x="512" y="22" width="224" height="92" rx="6"/>
+  <text class="hA" x="624" y="44">1. lista de padrões de falha</text>
+  <text class="cap" x="624" y="64">entrada curta demais, sarcasmo,</text>
+  <text class="cap" x="624" y="78">dois pedidos no mesmo ticket</text>
+  <text class="cap" x="624" y="100">vira: requisitos de qualidade do PRD</text>
+
+  <path class="lnA" d="M480 110 L 508 170"/>
+  <rect class="nodeA" x="512" y="134" width="224" height="118" rx="6"/>
+  <text class="hA" x="624" y="156">2. tabela de saídas-ouro</text>
+  <line class="row" x1="526" y1="168" x2="722" y2="168"/>
+  <text class="cap" x="624" y="182">entrada · intenção · sentimento · urgência</text>
+  <line class="row" x1="526" y1="190" x2="722" y2="190"/>
+  <text class="cap" x="624" y="204">os melhores casos, mais os difíceis</text>
+  <line class="row" x1="526" y1="212" x2="722" y2="212"/>
+  <text class="cap" x="624" y="238">vira: few-shot no prompt e dataset dos evals</text>
+
+  <rect class="plain" x="24" y="166" width="456" height="86" rx="6"/>
+  <text class="capl" x="40" y="190">o teste de que o vibe check cumpriu o papel:</text>
+  <text class="capl" x="40" y="210">deixou os dois artefatos para trás? Se deixou só a</text>
+  <text class="capl" x="40" y="230">sensação de que "parece funcionar", foi uma demo.</text>
+
+  <text class="capl" x="24" y="286">informal no rigor, sistemático na cobertura; vem antes do PRD, e é o que o molda</text>
+</svg>

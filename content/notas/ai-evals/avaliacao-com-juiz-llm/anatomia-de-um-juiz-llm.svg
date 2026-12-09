@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-labelledby="t1">
+  <title id="t1">Anatomia de um juiz LLM: o que entra decide o que se mede, e a chamada devolve veredito mais razão</title>
+  <style>
+    :root{--ink:#2f2f2c;--muted:#87877f;--line:#c9c9c1;--accent:#bf6647;--fill:#dedcd4;}
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#e9e8e3;--muted:#9a9a92;--line:#4d4d47;--accent:#e08a66;--fill:#3f3f39;}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;fill:var(--ink)}
+    .h{font-size:12.5px;font-weight:700;text-anchor:middle}
+    .hA{font-size:12.5px;font-weight:700;fill:var(--accent);text-anchor:middle}
+    .lab{font-size:11.5px;font-weight:600}
+    .labA{font-size:11.5px;font-weight:700;fill:var(--accent)}
+    .cap{font-size:11px;fill:var(--muted);text-anchor:middle}
+    .capl{font-size:11.5px;fill:var(--muted)}
+    .tag{font-size:10.5px;fill:var(--muted)}
+    .tagA{font-size:10.5px;font-weight:700;fill:var(--accent)}
+    .node{fill:var(--fill);stroke:var(--line);stroke-width:1.4}
+    .nodeA{fill:none;stroke:var(--accent);stroke-width:2}
+    .sep{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+    .ln{fill:none;stroke:var(--muted);stroke-width:1.4;marker-end:url(#ar)}
+    .lnA{fill:none;stroke:var(--accent);stroke-width:1.8;marker-end:url(#arA)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+  </defs>
+
+  <text class="capl" x="24" y="22">o que entra decide o que o juiz consegue medir</text>
+
+  <rect class="node" x="24" y="34" width="250" height="40" rx="6"/>
+  <text class="lab" x="36" y="58">só a saída do agente</text>
+  <path class="ln" d="M274 54 L 298 54"/>
+  <text class="capl" x="306" y="58">tom, formato, objetividade</text>
+  <text class="tag" x="640" y="58">sem referência</text>
+
+  <rect class="node" x="24" y="84" width="250" height="40" rx="6"/>
+  <text class="lab" x="36" y="108">+ o pedido original do usuário</text>
+  <path class="ln" d="M274 104 L 298 104"/>
+  <text class="capl" x="306" y="108">relevância: responde ao que foi pedido?</text>
+  <text class="tag" x="640" y="108">sem referência</text>
+
+  <rect class="nodeA" x="24" y="134" width="250" height="44" rx="6"/>
+  <text class="labA" x="36" y="152">+ uma referência</text>
+  <text class="tag" x="36" y="168">gabarito ou contexto recuperado</text>
+  <path class="lnA" d="M274 156 L 298 156"/>
+  <text class="capl" x="306" y="160">correção factual e fundamentação</text>
+  <text class="tagA" x="640" y="160">com referência</text>
+
+  <line class="sep" x1="24" y1="194" x2="736" y2="194"/>
+  <text class="capl" x="24" y="216">a chamada em si</text>
+
+  <rect class="node" x="24" y="228" width="250" height="96" rx="6"/>
+  <text class="h" x="149" y="248">prompt do juiz</text>
+  <text class="cap" x="149" y="266">papel: auditor, não assistente</text>
+  <text class="cap" x="149" y="281">um critério só</text>
+  <text class="cap" x="149" y="296">padrão pass/fail observável</text>
+  <text class="cap" x="149" y="311">exemplos de fronteira</text>
+  <path class="ln" d="M274 276 L 296 276"/>
+
+  <rect class="node" x="300" y="228" width="200" height="96" rx="6"/>
+  <text class="h" x="400" y="248">raciocínio, depois veredito</text>
+  <text class="cap" x="400" y="272">modelo de raciocínio</text>
+  <text class="cap" x="400" y="287">sempre que houver um</text>
+  <path class="lnA" d="M500 276 L 522 276"/>
+
+  <rect class="nodeA" x="526" y="228" width="210" height="96" rx="6"/>
+  <text class="hA" x="631" y="248">Pass ou Fail + razão</text>
+  <text class="cap" x="631" y="272">"Fail" sozinho não serve;</text>
+  <text class="cap" x="631" y="287">a razão diz qual padrão falhou</text>
+  <text class="cap" x="631" y="302">e é a interface de depuração</text>
+
+  <text class="capl" x="24" y="346">não determinístico: a mesma chamada duas vezes pode divergir; é o preço de medir o subjetivo</text>
+</svg>
