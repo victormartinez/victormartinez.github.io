@@ -2,9 +2,9 @@
 title: "Segurança no ciclo de vida da aplicação"
 description: ""
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-10-14
+atualizado: 2026-11-30
 # ordem: 10        <- opcional: ordena entre as irmãs (sem ela, alfabética)
-# publicado: false <- descomente para tirar esta nota do ar
+publicado: false
 ---
 
 

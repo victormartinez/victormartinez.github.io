@@ -2,9 +2,9 @@
 title: "Conceitos e Princípios de Segurança de Software"
 description: ""
 maturidade: em-aberto   # em-aberto | revisada
-atualizado: 2026-10-01
+atualizado: 2026-11-30
 # ordem: 10        <- opcional: ordena entre as irmãs (sem ela, alfabética)
-# publicado: false <- descomente para tirar esta nota do ar
+publicado: false
 ---
 
 A ideia é ter expertise para adotar práticas de segurança em todas as fases do ciclo de vida do desenvolvimento de software.
