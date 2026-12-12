@@ -1,8 +1,17 @@
 /**
  * Palestras — lista estática, na ordem exata do site aprovado.
  * `ano` vazio = mesma safra da linha anterior. `categoria` colore a etiqueta.
+ * `link` (opcional) leva aos slides publicados em `static/palestras/`.
  */
 const palestras = [
+  {
+    ano: "2026",
+    evento: "DevFest Salvador",
+    titulo:
+      "Nota fiscal sem formulário: agentes de IA que entendem de emissão",
+    categoria: "IA",
+    link: "/palestras/devfest-salvador-2026/",
+  },
   {
     ano: "2024",
     evento: "Google I/O Salvador",
