@@ -158,6 +158,9 @@ button{font:inherit}
 .log__cat::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c,var(--menta))}
 .log__item[data-cat="Arquitetura"]{--c:var(--nevoa)}
 .log__item[data-cat="Gestão"]{--c:var(--nevoa-escura)}
+.log__item[data-cat="IA"]{--c:var(--ambar)}
+.log__link{color:inherit;text-decoration:underline;text-decoration-color:var(--menta);text-underline-offset:4px}
+.log__link:hover{color:var(--menta)}
 /* torre: um tijolo por palestra, na cor da categoria; encaixa de baixo (2016) para cima quando o cartão aparece */
 .log__peca{position:absolute;left:0;top:4px;bottom:0;width:20px;border-radius:2px;background:var(--c,var(--menta));opacity:0;transform:translateY(-14px);transition:opacity .3s,transform .46s var(--suave);transition-delay:calc(var(--i)*90ms)}
 .log__peca::before,.log__peca::after{content:"";position:absolute;top:-3px;width:6px;height:3px;border-radius:1px 1px 0 0;background:inherit}

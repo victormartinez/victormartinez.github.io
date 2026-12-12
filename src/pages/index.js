@@ -372,7 +372,15 @@ const Home = ({ data }) => {
                       {p.ano || <span aria-hidden="true">·</span>}
                     </span>
                     <span className="log__evento">{p.evento}</span>
-                    <span className="log__titulo">{p.titulo}</span>
+                    <span className="log__titulo">
+                      {p.link ? (
+                        <a className="log__link" href={p.link}>
+                          {p.titulo}
+                        </a>
+                      ) : (
+                        p.titulo
+                      )}
+                    </span>
                     <span className="log__cat">{p.categoria}</span>
                   </li>
                 ))}
